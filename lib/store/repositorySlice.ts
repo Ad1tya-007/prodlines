@@ -6,6 +6,7 @@ interface Repository {
   owner: string;
   name: string;
   default_branch: string;
+  production_branch?: string | null;
 }
 
 interface RepositoryState {

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test lib/**/*.test.ts",
+    "test": "tsx --test lib/**/*.test.ts",
     "create-types": "npx supabase gen types typescript --project-id <REPLACE_WITH_PROJECT_ID> > lib/supabase/types.ts"
   },
   "dependencies": {
@@ -81,6 +81,7 @@
     "postcss": "^8.5",
     "supabase": "^2.72.8",
     "tailwindcss": "^4.1.9",
+    "tsx": "^4.23.16",
     "tw-animate-css": "1.3.3",
     "typescript": "^5.9.3"
   }

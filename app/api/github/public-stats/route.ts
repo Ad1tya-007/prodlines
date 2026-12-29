@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
-import { fetchGitHubStats } from '@/lib/github/stats';
+import {
+  fetchGitHubStats,
+  fetchRepositoryDefaultBranch,
+} from '@/lib/github/stats';
 import { recordPublicSnapshot } from '@/lib/github/public-snapshots';
-import type { GitHubStats } from '@/lib/types/github';
-
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const owner = searchParams.get('owner') || '';
     const repo = searchParams.get('repo') || '';
-    const branch = searchParams.get('branch') || 'main';
+    const requestedBranch = searchParams.get('branch');
 
     if (!owner || !repo) {
       return NextResponse.json(
@@ -28,9 +29,12 @@ export async function GET(request: Request) {
     }
 
     try {
+      const branch =
+        requestedBranch ||
+        (await fetchRepositoryDefaultBranch(owner, repo, githubToken));
       const stats = await fetchGitHubStats(owner, repo, branch, githubToken);
       const snapshots = recordPublicSnapshot(owner, repo, branch, stats);
-      return NextResponse.json({ ...stats, snapshots });
+      return NextResponse.json({ ...stats, snapshots, branch });
     } catch (error) {
       // Check if it's a 404 error (repo not found or private)
       if (error instanceof Error) {

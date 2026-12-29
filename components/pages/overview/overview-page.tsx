@@ -138,7 +138,15 @@ export function OverviewPage({
           <h1 className="text-2xl font-bold">Overview</h1>
           <p className="text-muted-foreground">
             Production code ownership for {repoOwner}/{repoName}
+            {stats?.branch ? ` on ${stats.branch}` : ''}
           </p>
+          {stats?.ownershipSource && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {stats.ownershipSource === 'current-tree'
+                ? 'Counts lines that still exist on the tracked branch'
+                : 'Estimated from recent commit additions'}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Button

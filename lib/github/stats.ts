@@ -1,145 +1,186 @@
-import type { GitHubStats } from '@/lib/types/github';
+import type { GitHubStats, SyncCoverage } from '@/lib/types/github';
+import {
+  fetchPaginated,
+  githubJson,
+  mapPool,
+} from '@/lib/github/client';
+import {
+  COMMIT_DETAIL_LIMIT,
+  COMMIT_MAX_PAGES,
+  COMMIT_PAGE_SIZE,
+  PR_DETAIL_LIMIT,
+  PR_MAX_PAGES,
+  PR_PAGE_SIZE,
+  isBotAuthor,
+  rankTouchedFiles,
+} from '@/lib/github/history';
+import {
+  aggregateTreeOwnership,
+  blameFiles,
+  fetchRepoTree,
+  selectBlameFiles,
+  topFilePaths,
+} from '@/lib/github/tree-ownership';
+
+interface ContributorAccumulator {
+  commits: number;
+  additions: number;
+  deletions: number;
+  files: Map<string, number>;
+  prs: Array<{
+    title: string;
+    url: string;
+    number: number;
+    linesAdded: number;
+    linesDeleted: number;
+    mergedAt: string;
+  }>;
+  firstCommitAt: string | null;
+  lastCommitAt: string | null;
+  recentCommits: number;
+  prsClosed: number;
+  prsMerged: number;
+  prMergeTimeTotalMs: number;
+  prMergeTimeCount: number;
+  prSizeTotal: number;
+  prSizeCount: number;
+  firstPrMergedAt: string | null;
+  lastPrMergedAt: string | null;
+  recentMergedPrs: number;
+}
+
+function emptyStats(): ContributorAccumulator {
+  return {
+    commits: 0,
+    additions: 0,
+    deletions: 0,
+    files: new Map(),
+    prs: [],
+    firstCommitAt: null,
+    lastCommitAt: null,
+    recentCommits: 0,
+    prsClosed: 0,
+    prsMerged: 0,
+    prMergeTimeTotalMs: 0,
+    prMergeTimeCount: 0,
+    prSizeTotal: 0,
+    prSizeCount: 0,
+    firstPrMergedAt: null,
+    lastPrMergedAt: null,
+    recentMergedPrs: 0,
+  };
+}
+
+function ensureContributor(
+  map: Map<string, ContributorAccumulator>,
+  author: string,
+): ContributorAccumulator {
+  if (!map.has(author)) {
+    map.set(author, emptyStats());
+  }
+  return map.get(author)!;
+}
+
+function touchFile(stats: ContributorAccumulator, filename: string) {
+  if (
+    !filename ||
+    filename.includes('node_modules') ||
+    filename.includes('dist')
+  ) {
+    return;
+  }
+  stats.files.set(filename, (stats.files.get(filename) ?? 0) + 1);
+}
 
 export async function fetchGitHubStats(
   owner: string,
   repo: string,
   branch: string = 'main',
-  githubToken: string
+  githubToken: string,
 ): Promise<GitHubStats> {
   if (!githubToken) {
     throw new Error('GitHub token is required');
   }
 
   const baseUrl = 'https://api.github.com';
-  const headers = {
-    Authorization: `Bearer ${githubToken}`,
-    Accept: 'application/vnd.github.v3+json',
-    'X-GitHub-Api-Version': '2022-11-28',
-  };
 
-  // Get repository tree for the branch
   const repoResponse = await fetch(`${baseUrl}/repos/${owner}/${repo}`, {
-    headers,
+    headers: {
+      Authorization: `Bearer ${githubToken}`,
+      Accept: 'application/vnd.github.v3+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
   });
   if (!repoResponse.ok) {
     const errorText = await repoResponse.text().catch(() => '');
     if (repoResponse.status === 401) {
       throw new Error(
-        `Invalid or expired GitHub token. Please check your GITHUB_TOKEN environment variable and restart the dev server. Status: ${repoResponse.status}`
+        `Invalid or expired GitHub token. Please check your GITHUB_TOKEN environment variable and restart the dev server. Status: ${repoResponse.status}`,
       );
     }
     if (repoResponse.status === 404) {
       throw new Error(
-        `Repository not found or is private. Please ensure the repository exists and is public. Status: 404`
+        `Repository not found or is private. Please ensure the repository exists and is public. Status: 404`,
       );
     }
     if (repoResponse.status === 403) {
       throw new Error(
-        `Access forbidden. This repository may be private or you don't have permission to access it. Status: 403`
+        `Access forbidden. This repository may be private or you don't have permission to access it. Status: 403`,
       );
     }
     console.error(
       `GitHub API Error fetching repo (${repoResponse.status}):`,
-      errorText
+      errorText,
     );
     throw new Error(
-      `Failed to fetch repo: ${repoResponse.status} ${repoResponse.statusText}`
+      `Failed to fetch repo: ${repoResponse.status} ${repoResponse.statusText}`,
     );
   }
 
-  // Get branch info
-  const branchResponse = await fetch(
-    `${baseUrl}/repos/${owner}/${repo}/branches/${branch}`,
-    { headers }
+  const branchResult = await githubJson<{ commit?: { sha?: string } }>(
+    `${baseUrl}/repos/${owner}/${repo}/branches/${encodeURIComponent(branch)}`,
+    githubToken,
   );
-  if (!branchResponse.ok) {
-    throw new Error(`Failed to fetch branch: ${branchResponse.statusText}`);
+  if (!branchResult.ok || !branchResult.data?.commit?.sha) {
+    throw new Error(`Failed to fetch branch: ${branch}`);
   }
+  const branchSha = branchResult.data.commit.sha;
 
-  // Get contributors stats
   const contributorsResponse = await fetch(
-    `${baseUrl}/repos/${owner}/${repo}/contributors`,
-    { headers }
+    `${baseUrl}/repos/${owner}/${repo}/contributors?per_page=100`,
+    {
+      headers: {
+        Authorization: `Bearer ${githubToken}`,
+        Accept: 'application/vnd.github.v3+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    },
   );
   const contributorsData = contributorsResponse.ok
     ? await contributorsResponse.json()
     : [];
 
-  // Get recent commits
-  const commitsResponse = await fetch(
-    `${baseUrl}/repos/${owner}/${repo}/commits?sha=${branch}&per_page=100`,
-    { headers }
+  const commitsPage = await fetchPaginated<any>(
+    `${baseUrl}/repos/${owner}/${repo}/commits?sha=${encodeURIComponent(branch)}&per_page=${COMMIT_PAGE_SIZE}`,
+    githubToken,
+    COMMIT_MAX_PAGES,
   );
-  const commitsData = commitsResponse.ok ? await commitsResponse.json() : [];
-
-  // Get merged PRs
-  const prsResponse = await fetch(
-    `${baseUrl}/repos/${owner}/${repo}/pulls?state=closed&base=${branch}&per_page=100&sort=updated&direction=desc`,
-    { headers }
+  const prsPage = await fetchPaginated<any>(
+    `${baseUrl}/repos/${owner}/${repo}/pulls?state=closed&base=${encodeURIComponent(branch)}&per_page=${PR_PAGE_SIZE}&sort=updated&direction=desc`,
+    githubToken,
+    PR_MAX_PAGES,
   );
-  const prsData = prsResponse.ok ? await prsResponse.json() : [];
 
-  // Calculate LOC per contributor from commits
   const now = Date.now();
   const recentWindowMs = 30 * 24 * 60 * 60 * 1000;
-  const contributorStats = new Map<
-    string,
-    {
-      commits: number;
-      additions: number;
-      deletions: number;
-      files: Set<string>;
-      prs: Array<{
-        title: string;
-        url: string;
-        number: number;
-        linesAdded: number;
-        linesDeleted: number;
-        mergedAt: string;
-      }>;
-      firstCommitAt: string | null;
-      lastCommitAt: string | null;
-      recentCommits: number;
-      prsClosed: number;
-      prsMerged: number;
-      prMergeTimeTotalMs: number;
-      prMergeTimeCount: number;
-      prSizeTotal: number;
-      prSizeCount: number;
-      firstPrMergedAt: string | null;
-      lastPrMergedAt: string | null;
-      recentMergedPrs: number;
-    }
-  >();
+  const contributorStats = new Map<string, ContributorAccumulator>();
 
-  // Process commits to get contributor stats
-  for (const commit of commitsData) {
-    const author = commit.author?.login || commit.commit.author.name;
-    if (!author || author.includes('[bot]') || author.includes('bot')) continue;
+  const commitsForDetails = commitsPage.items.slice(0, COMMIT_DETAIL_LIMIT);
+  await mapPool(commitsForDetails, 5, async (commit) => {
+    const author = commit.author?.login || commit.commit?.author?.name;
+    if (isBotAuthor(author)) return;
 
-    if (!contributorStats.has(author)) {
-      contributorStats.set(author, {
-        commits: 0,
-        additions: 0,
-        deletions: 0,
-        files: new Set(),
-        prs: [],
-        firstCommitAt: null,
-        lastCommitAt: null,
-        recentCommits: 0,
-        prsClosed: 0,
-        prsMerged: 0,
-        prMergeTimeTotalMs: 0,
-        prMergeTimeCount: 0,
-        prSizeTotal: 0,
-        prSizeCount: 0,
-        firstPrMergedAt: null,
-        lastPrMergedAt: null,
-        recentMergedPrs: 0,
-      });
-    }
-
-    const stats = contributorStats.get(author)!;
+    const stats = ensureContributor(contributorStats, author);
     stats.commits++;
     const commitDate = commit.commit?.author?.date
       ? new Date(commit.commit.author.date)
@@ -157,9 +198,14 @@ export async function fetchGitHubStats(
       }
     }
 
-    // Get commit details for file changes
     try {
-      const commitDetailResponse = await fetch(commit.url, { headers });
+      const commitDetailResponse = await fetch(commit.url, {
+        headers: {
+          Authorization: `Bearer ${githubToken}`,
+          Accept: 'application/vnd.github.v3+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+        },
+      });
       if (commitDetailResponse.ok) {
         const commitDetail = await commitDetailResponse.json();
         if (commitDetail.stats) {
@@ -167,50 +213,44 @@ export async function fetchGitHubStats(
           stats.deletions += commitDetail.stats.deletions || 0;
         }
         if (commitDetail.files) {
-          commitDetail.files.forEach((file: any) => {
-            if (
-              file.filename &&
-              !file.filename.includes('node_modules') &&
-              !file.filename.includes('dist')
-            ) {
-              stats.files.add(file.filename);
-            }
+          commitDetail.files.forEach((file: { filename?: string }) => {
+            if (file.filename) touchFile(stats, file.filename);
           });
         }
       }
-    } catch (e) {
+    } catch {
       // Skip if commit detail fetch fails
+    }
+  });
+
+  // Count remaining listed commits even when details were not fetched.
+  for (const commit of commitsPage.items.slice(COMMIT_DETAIL_LIMIT)) {
+    const author = commit.author?.login || commit.commit?.author?.name;
+    if (isBotAuthor(author)) continue;
+    const stats = ensureContributor(contributorStats, author);
+    stats.commits++;
+    const commitDate = commit.commit?.author?.date
+      ? new Date(commit.commit.author.date)
+      : null;
+    if (commitDate && !Number.isNaN(commitDate.getTime())) {
+      const commitIso = commitDate.toISOString();
+      if (!stats.firstCommitAt || commitIso < stats.firstCommitAt) {
+        stats.firstCommitAt = commitIso;
+      }
+      if (!stats.lastCommitAt || commitIso > stats.lastCommitAt) {
+        stats.lastCommitAt = commitIso;
+      }
+      if (now - commitDate.getTime() <= recentWindowMs) {
+        stats.recentCommits++;
+      }
     }
   }
 
-  // Process PRs - fetch detailed info for each PR to get additions/deletions
-  for (const pr of prsData) {
+  for (const pr of prsPage.items) {
     const author = pr.user?.login;
-    if (!author || author.includes('[bot]') || author.includes('bot')) continue;
+    if (isBotAuthor(author)) continue;
 
-    if (!contributorStats.has(author)) {
-      contributorStats.set(author, {
-        commits: 0,
-        additions: 0,
-        deletions: 0,
-        files: new Set(),
-        prs: [],
-        firstCommitAt: null,
-        lastCommitAt: null,
-        recentCommits: 0,
-        prsClosed: 0,
-        prsMerged: 0,
-        prMergeTimeTotalMs: 0,
-        prMergeTimeCount: 0,
-        prSizeTotal: 0,
-        prSizeCount: 0,
-        firstPrMergedAt: null,
-        lastPrMergedAt: null,
-        recentMergedPrs: 0,
-      });
-    }
-
-    const stats = contributorStats.get(author)!;
+    const stats = ensureContributor(contributorStats, author);
     stats.prsClosed++;
 
     if (pr.merged_at) {
@@ -242,56 +282,33 @@ export async function fetchGitHubStats(
     }
   }
 
-  const mergedPRs = prsData.filter((pr: any) => pr.merged_at);
+  const mergedPRs = prsPage.items.filter((pr: { merged_at?: string }) => pr.merged_at);
+  const prsToProcess = mergedPRs.slice(0, PR_DETAIL_LIMIT);
 
-  // Limit to first 30 PRs to avoid too many API calls
-  const prsToProcess = mergedPRs.slice(0, 30);
-
-  for (const pr of prsToProcess) {
+  await mapPool(prsToProcess, 5, async (pr: any) => {
     const author = pr.user?.login;
-    if (!author || author.includes('[bot]') || author.includes('bot')) continue;
+    if (isBotAuthor(author)) return;
+    const stats = ensureContributor(contributorStats, author);
 
-    if (!contributorStats.has(author)) {
-      contributorStats.set(author, {
-        commits: 0,
-        additions: 0,
-        deletions: 0,
-        files: new Set(),
-        prs: [],
-        firstCommitAt: null,
-        lastCommitAt: null,
-        recentCommits: 0,
-        prsClosed: 0,
-        prsMerged: 0,
-        prMergeTimeTotalMs: 0,
-        prMergeTimeCount: 0,
-        prSizeTotal: 0,
-        prSizeCount: 0,
-        firstPrMergedAt: null,
-        lastPrMergedAt: null,
-        recentMergedPrs: 0,
-      });
-    }
-
-    const stats = contributorStats.get(author)!;
-
-    // Fetch detailed PR info to get additions/deletions
     let linesAdded = 0;
     let linesDeleted = 0;
-
     try {
       const prDetailResponse = await fetch(
         `${baseUrl}/repos/${owner}/${repo}/pulls/${pr.number}`,
-        { headers }
+        {
+          headers: {
+            Authorization: `Bearer ${githubToken}`,
+            Accept: 'application/vnd.github.v3+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+          },
+        },
       );
-
       if (prDetailResponse.ok) {
         const prDetail = await prDetailResponse.json();
         linesAdded = prDetail.additions || 0;
         linesDeleted = prDetail.deletions || 0;
       }
     } catch (e) {
-      // If fetch fails, use 0 for both
       console.error(`Failed to fetch PR #${pr.number} details:`, e);
     }
 
@@ -303,21 +320,62 @@ export async function fetchGitHubStats(
       linesDeleted,
       mergedAt: pr.merged_at,
     });
-
     stats.prSizeTotal += linesAdded + linesDeleted;
     stats.prSizeCount++;
+  });
+
+  let ownershipSource: GitHubStats['ownershipSource'] = 'commit-window';
+  let treeLinesByLogin: Record<string, number> = {};
+  let treeFilesByLogin: Record<string, Array<{ path: string; lines: number }>> =
+    {};
+  let treeTotalLines = 0;
+  let treeFilesConsidered = 0;
+  let treeFilesBlamed = 0;
+  let treeFilesTruncated = false;
+  let treeTruncated = false;
+
+  try {
+    const tree = await fetchRepoTree(owner, repo, branchSha, githubToken);
+    treeTruncated = tree.truncated;
+    const selection = selectBlameFiles(tree.blobs);
+    treeFilesConsidered = selection.considered;
+    treeFilesTruncated = selection.truncated || tree.truncated;
+    const blamed = await blameFiles(
+      owner,
+      repo,
+      branchSha,
+      selection.selected.map((file) => file.path),
+      githubToken,
+    );
+    treeFilesBlamed = blamed.length;
+    const aggregated = aggregateTreeOwnership(blamed);
+    treeLinesByLogin = aggregated.linesByLogin;
+    treeFilesByLogin = aggregated.filesByLogin;
+    treeTotalLines = aggregated.totalLines;
+    if (treeTotalLines > 0) {
+      ownershipSource = 'current-tree';
+      for (const login of Object.keys(treeLinesByLogin)) {
+        if (isBotAuthor(login)) continue;
+        ensureContributor(contributorStats, login);
+      }
+    }
+  } catch (error) {
+    console.error('Current-tree ownership failed, using commit window:', error);
   }
 
-  // Calculate total LOC (approximation from additions)
-  const totalLOC = Array.from(contributorStats.values()).reduce(
+  const commitAdditionTotal = Array.from(contributorStats.values()).reduce(
     (sum, stat) => sum + stat.additions,
-    0
+    0,
   );
+  const totalLOC =
+    ownershipSource === 'current-tree' ? treeTotalLines : commitAdditionTotal;
 
-  // Convert to contributor array format
   const contributors = Array.from(contributorStats.entries())
-    .map(([username, stats], index) => {
-      const productionLOC = stats.additions; // Approximation
+    .map(([username, stats]) => {
+      const productionLOC =
+        ownershipSource === 'current-tree'
+          ? treeLinesByLogin[username] ?? 0
+          : stats.additions;
       const percentShare = totalLOC > 0 ? (productionLOC / totalLOC) * 100 : 0;
       const mergeRate =
         stats.prsClosed > 0 ? stats.prsMerged / stats.prsClosed : 0;
@@ -339,9 +397,15 @@ export async function fetchGitHubStats(
             ? stats.firstCommitAt
             : stats.firstPrMergedAt
           : stats.firstCommitAt || stats.firstPrMergedAt || null;
+      const recentPRs = [...stats.prs]
+        .sort(
+          (a, b) =>
+            new Date(b.mergedAt).getTime() - new Date(a.mergedAt).getTime(),
+        )
+        .slice(0, 3);
 
       return {
-        id: `contributor-${index}`,
+        id: username,
         username,
         avatarUrl: `https://github.com/${username}.png`,
         productionLOC,
@@ -359,20 +423,71 @@ export async function fetchGitHubStats(
         firstActivityAt,
         recentCommits: stats.recentCommits,
         recentMergedPrs: stats.recentMergedPrs,
-        recentPRs: stats.prs.slice(0, 3),
+        recentPRs,
         contributions:
           contributorsData.find(
-            (contributor: any) => contributor.login === username
+            (contributor: { login?: string }) => contributor.login === username,
           )?.contributions || 0,
+        topFiles: topFilePaths(
+          treeFilesByLogin[username],
+          rankTouchedFiles(stats.files),
+        ),
       };
     })
+    .filter((contributor) => contributor.productionLOC > 0 || contributor.commits > 0)
     .sort((a, b) => b.productionLOC - a.productionLOC)
     .slice(0, 12);
+
+  const syncCoverage: SyncCoverage = {
+    commitsFetched: commitsPage.items.length,
+    commitsTruncated: commitsPage.truncated,
+    commitDetailsFetched: commitsForDetails.length,
+    commitDetailsTruncated: commitsPage.items.length > COMMIT_DETAIL_LIMIT,
+    pullRequestsFetched: prsPage.items.length,
+    pullRequestsTruncated: prsPage.truncated,
+    pullRequestDetailsFetched: prsToProcess.length,
+    pullRequestDetailsTruncated: mergedPRs.length > PR_DETAIL_LIMIT,
+    treeFilesConsidered,
+    treeFilesBlamed,
+    treeFilesTruncated,
+    treeTruncated,
+  };
 
   return {
     productionLOC: totalLOC,
     activeContributors: contributors.length,
     lastSync: new Date().toISOString(),
-    contributors: contributors as any[],
+    contributors,
+    ownershipSource,
+    branch,
+    syncCoverage,
   };
+}
+
+export async function fetchRepositoryDefaultBranch(
+  owner: string,
+  repo: string,
+  githubToken: string,
+): Promise<string> {
+  const result = await githubJson<{ default_branch?: string }>(
+    `https://api.github.com/repos/${owner}/${repo}`,
+    githubToken,
+  );
+  if (!result.ok || !result.data?.default_branch) {
+    throw new Error('Failed to fetch repository default branch');
+  }
+  return result.data.default_branch;
+}
+
+export async function fetchRepositoryBranches(
+  owner: string,
+  repo: string,
+  githubToken: string,
+): Promise<string[]> {
+  const pages = await fetchPaginated<{ name: string }>(
+    `https://api.github.com/repos/${owner}/${repo}/branches?per_page=100`,
+    githubToken,
+    5,
+  );
+  return pages.items.map((branch) => branch.name);
 }

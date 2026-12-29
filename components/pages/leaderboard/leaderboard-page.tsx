@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { GitBranch, Clock, Share2, Users, Check } from 'lucide-react';
 import type { GitHubStats } from '@/lib/types/github';
 import { ContributorsTab } from './contributors-tab';
+import { trackedBranch } from '@/lib/github/branch';
 
 export interface RepoInfo {
   id: string;
@@ -13,6 +14,7 @@ export interface RepoInfo {
   owner: string;
   name: string;
   default_branch: string;
+  production_branch?: string | null;
   last_synced_at?: string;
 }
 
@@ -71,7 +73,7 @@ export function LeaderboardPage({
             {repoInfo && (
               <Badge variant="outline" className="flex items-center gap-1">
                 <GitBranch className="h-3 w-3" />
-                {repoInfo.default_branch}
+                {trackedBranch(repoInfo)}
               </Badge>
             )}
           </div>
@@ -85,7 +87,27 @@ export function LeaderboardPage({
                 <Users className="h-4 w-4" />
                 {stats.activeContributors} contributors
               </span>
+              {stats.ownershipSource && (
+                <span>
+                  {stats.ownershipSource === 'current-tree'
+                    ? 'Current-tree ownership'
+                    : 'Commit-window estimate'}
+                </span>
+              )}
             </div>
+          )}
+          {stats?.syncCoverage && (
+            <p className="text-xs text-muted-foreground mt-1">
+              Synced {stats.syncCoverage.commitsFetched} commits,{' '}
+              {stats.syncCoverage.pullRequestsFetched} closed PRs, blamed{' '}
+              {stats.syncCoverage.treeFilesBlamed} of{' '}
+              {stats.syncCoverage.treeFilesConsidered} source files
+              {stats.syncCoverage.commitsTruncated ||
+              stats.syncCoverage.pullRequestsTruncated ||
+              stats.syncCoverage.treeFilesTruncated
+                ? ' (history truncated)'
+                : ''}
+            </p>
           )}
         </div>
         <Button

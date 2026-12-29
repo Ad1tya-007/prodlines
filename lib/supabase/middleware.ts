@@ -41,7 +41,8 @@ export async function updateSession(request: NextRequest) {
   if (
     pathname.startsWith('/auth/callback') || 
     pathname === '/logout' ||
-    pathname.startsWith('/api/github/public-stats')
+    pathname.startsWith('/api/github/public-stats') ||
+    pathname.startsWith('/api/github/public-branches')
   ) {
     return supabaseResponse
   }

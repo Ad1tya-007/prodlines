@@ -16,17 +16,17 @@ export const publicGithubStatsQueryKey = (params: {
     'public-github-stats',
     params.owner,
     params.repo,
-    params.branch ?? 'main',
+    params.branch ?? 'default',
   ] as const;
 
 async function fetchPublicGitHubStats(
   params: PublicGitHubStatsParams,
 ): Promise<GitHubStats> {
-  const { owner, repo, branch = 'main' } = params;
+  const { owner, repo, branch } = params;
   const searchParams = new URLSearchParams({
     owner,
     repo,
-    branch,
+    ...(branch ? { branch } : {}),
   });
 
   const response = await fetch(`/api/github/public-stats?${searchParams}`);

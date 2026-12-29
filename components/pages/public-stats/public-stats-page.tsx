@@ -1,6 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -102,6 +110,31 @@ export function PublicStatsPage() {
     enabled: !!repoParams,
   });
 
+  const { data: branchInfo } = useQuery({
+    queryKey: ['public-branches', repoParams?.owner, repoParams?.repo],
+    queryFn: async () => {
+      const searchParams = new URLSearchParams({
+        owner: repoParams?.owner || '',
+        repo: repoParams?.repo || '',
+      });
+      const response = await fetch(`/api/github/public-branches?${searchParams}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch branches');
+      }
+      return response.json() as Promise<{
+        branches: string[];
+        defaultBranch: string;
+      }>;
+    },
+    enabled: !!repoParams,
+  });
+
+  useEffect(() => {
+    if (stats?.branch && repoParams && repoParams.branch !== stats.branch) {
+      setRepoParams({ ...repoParams, branch: stats.branch });
+    }
+  }, [stats?.branch, repoParams]);
+
   const handleSearch = () => {
     const parsed = parseGitHubUrl(repoUrl);
 
@@ -115,7 +148,6 @@ export function PublicStatsPage() {
     setRepoParams({
       owner: parsed.owner,
       repo: parsed.repo,
-      branch: 'main',
     });
   };
 
@@ -260,12 +292,26 @@ export function PublicStatsPage() {
                     <h1 className="text-xl sm:text-2xl font-bold truncate min-w-0">
                       {repoParams.owner}/{repoParams.repo}
                     </h1>
-                    <Badge
-                      variant="outline"
-                      className="flex items-center gap-1 shrink-0">
-                      <GitBranch className="h-3 w-3" />
-                      {repoParams.branch || 'main'}
-                    </Badge>
+                    <Select
+                      value={repoParams.branch || stats?.branch || branchInfo?.defaultBranch || ''}
+                      onValueChange={(branch) =>
+                        setRepoParams({ ...repoParams, branch })
+                      }>
+                      <SelectTrigger className="h-8 w-56 hover-button bg-secondary/50">
+                        <GitBranch className="h-3 w-3 mr-1" />
+                        <SelectValue placeholder="Branch" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(branchInfo?.branches?.length
+                          ? branchInfo.branches
+                          : [repoParams.branch || stats?.branch || 'main']
+                        ).map((branch) => (
+                          <SelectItem key={branch} value={branch}>
+                            {branch}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   {stats && (
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs sm:text-sm text-muted-foreground">
@@ -280,8 +326,18 @@ export function PublicStatsPage() {
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground mt-1">
-                    Stats are cached for faster retrieval
+                    {stats?.ownershipSource === 'current-tree'
+                      ? 'Counts lines that still exist on the selected branch'
+                      : 'Stats are cached for faster retrieval'}
                   </p>
+                  {stats?.syncCoverage && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Synced {stats.syncCoverage.commitsFetched} commits,{' '}
+                      {stats.syncCoverage.pullRequestsFetched} closed PRs, blamed{' '}
+                      {stats.syncCoverage.treeFilesBlamed} of{' '}
+                      {stats.syncCoverage.treeFilesConsidered} source files
+                    </p>
+                  )}
                 </div>
                 <Button
                   variant="outline"
