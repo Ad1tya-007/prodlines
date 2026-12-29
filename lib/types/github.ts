@@ -43,6 +43,21 @@ export interface GitHubStatsSnapshot {
   mergedPrsCount: number;
 }
 
+export interface SyncCoverage {
+  commitsFetched: number;
+  commitsTruncated: boolean;
+  commitDetailsFetched: number;
+  commitDetailsTruncated: boolean;
+  pullRequestsFetched: number;
+  pullRequestsTruncated: boolean;
+  pullRequestDetailsFetched: number;
+  pullRequestDetailsTruncated: boolean;
+  treeFilesConsidered: number;
+  treeFilesBlamed: number;
+  treeFilesTruncated: boolean;
+  treeTruncated: boolean;
+}
+
 export interface GitHubStats {
   productionLOC: number;
   activeContributors: number;
@@ -54,6 +69,9 @@ export interface GitHubStats {
   activeContributorsTrend?: GitHubStatsTrend | null;
   /** Snapshot history for trend charts (oldest first when returned by the API) */
   snapshots?: GitHubStatsSnapshot[];
+  ownershipSource?: 'current-tree' | 'commit-window';
+  branch?: string;
+  syncCoverage?: SyncCoverage;
 }
 
 import type { LucideIcon } from 'lucide-react';

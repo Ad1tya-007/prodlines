@@ -180,6 +180,13 @@ export async function GET(request: Request) {
     if (upsertError) {
       console.error('Error saving github_stats:', upsertError)
     } else {
+      await supabase
+        .from('repositories')
+        .update({ last_synced_at: new Date().toISOString() })
+        .eq('user_id', user.id)
+        .eq('owner', owner)
+        .eq('name', repo)
+
       const fullName = `${owner}/${repo}`
       const message = `Stats synced for ${fullName}`
       await supabase.from('notifications').insert({

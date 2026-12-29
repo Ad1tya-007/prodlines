@@ -3,6 +3,7 @@
 import { LeaderboardPage } from './leaderboard-page';
 import { useGitHubStats } from '@/lib/hooks/use-github-stats';
 import { useAppSelector } from '@/lib/store/hooks';
+import { trackedBranch } from '@/lib/github/branch';
 import {
   LeaderboardEmptyState,
   LeaderboardLoadingState,
@@ -22,7 +23,7 @@ export function LeaderboardPageWrapper() {
     {
       owner: selectedRepository?.owner || '',
       repo: selectedRepository?.name || '',
-      branch: selectedRepository?.default_branch || 'main',
+      branch: selectedRepository ? trackedBranch(selectedRepository) : 'main',
     },
     { enabled: !!selectedRepository }
   );

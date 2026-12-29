@@ -17,6 +17,7 @@ interface SavedRepository {
   is_active?: boolean;
   created_at?: string;
   last_synced_at?: string;
+  production_branch?: string | null;
 }
 
 // Fetch GitHub repositories (from GitHub API)
@@ -66,6 +67,41 @@ async function saveRepositories(
 
   const data = await response.json();
   return data.repositories || [];
+}
+
+async function updateRepositoryBranch(params: {
+  id: string;
+  production_branch: string;
+}): Promise<SavedRepository> {
+  const response = await fetch('/api/repositories', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  if (!response.ok) {
+    const errorData = await response
+      .json()
+      .catch(() => ({ error: 'Failed to update production branch' }));
+    throw new Error(errorData.error || 'Failed to update production branch');
+  }
+  const data = await response.json();
+  return data.repository;
+}
+
+async function fetchRepositoryBranches(
+  owner: string,
+  repo: string,
+): Promise<string[]> {
+  const searchParams = new URLSearchParams({ owner, repo });
+  const response = await fetch(`/api/github/branches?${searchParams}`);
+  if (!response.ok) {
+    const errorData = await response
+      .json()
+      .catch(() => ({ error: 'Failed to fetch branches' }));
+    throw new Error(errorData.error || 'Failed to fetch branches');
+  }
+  const data = await response.json();
+  return data.branches || [];
 }
 
 // Delete repository
@@ -118,6 +154,33 @@ export function useSaveRepositories() {
 }
 
 // Hook to delete repository
+export function useRepositoryBranches(
+  owner: string,
+  repo: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ['repository-branches', owner, repo],
+    queryFn: () => fetchRepositoryBranches(owner, repo),
+    enabled: enabled && !!owner && !!repo,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useUpdateRepositoryBranch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateRepositoryBranch,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['saved-repositories'] });
+      toast.success('Production branch updated');
+    },
+    onError: () => {
+      toast.error('Failed to update production branch');
+    },
+  });
+}
+
 export function useDeleteRepository() {
   const queryClient = useQueryClient();
 

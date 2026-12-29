@@ -125,6 +125,7 @@ export type Database = {
           name: string;
           owner: string;
           private: boolean | null;
+          production_branch: string | null;
           stars: number | null;
           updated_at: string | null;
           user_id: string;
@@ -143,6 +144,7 @@ export type Database = {
           name: string;
           owner: string;
           private?: boolean | null;
+          production_branch?: string | null;
           stars?: number | null;
           updated_at?: string | null;
           user_id: string;
@@ -161,6 +163,7 @@ export type Database = {
           name?: string;
           owner?: string;
           private?: boolean | null;
+          production_branch?: string | null;
           stars?: number | null;
           updated_at?: string | null;
           user_id?: string;

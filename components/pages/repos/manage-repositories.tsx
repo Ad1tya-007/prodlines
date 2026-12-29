@@ -23,6 +23,8 @@ import {
 } from '@/lib/hooks/use-repositories';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import { clearSelectedRepository } from '@/lib/store/repositorySlice';
+import { ProductionBranchPicker } from './production-branch-picker';
+import { trackedBranch } from '@/lib/github/branch';
 
 export function ManageRepositories() {
   const [search, setSearch] = useState('');
@@ -174,8 +176,9 @@ export function ManageRepositories() {
                       </span>
                       <Badge variant="outline" className="text-xs shrink-0">
                         <GitBranch className="h-3 w-3 mr-1" />
-                        {repo.default_branch}
+                        {trackedBranch(repo)}
                       </Badge>
+                      <ProductionBranchPicker repo={repo} />
                     </div>
                     <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                       <span>

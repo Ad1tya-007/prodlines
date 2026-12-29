@@ -126,6 +126,49 @@ export async function POST(request: Request) {
   }
 }
 
+// PATCH: Update the production branch for a saved repository
+export async function PATCH(request: Request) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const { id, production_branch } = body
+
+    if (!id || typeof production_branch !== 'string' || !production_branch.trim()) {
+      return NextResponse.json(
+        { error: 'id and production_branch are required' },
+        { status: 400 }
+      )
+    }
+
+    const { data: repository, error } = await supabase
+      .from('repositories')
+      .update({ production_branch: production_branch.trim() })
+      .eq('id', id)
+      .eq('user_id', user.id)
+      .select()
+      .single()
+
+    if (error) {
+      console.error('Error updating repository branch:', error)
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    return NextResponse.json({ repository })
+  } catch (error) {
+    console.error('Error in PATCH /api/repositories:', error)
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to update repository' },
+      { status: 500 }
+    )
+  }
+}
+
 // DELETE: Remove a repository
 export async function DELETE(request: Request) {
   try {

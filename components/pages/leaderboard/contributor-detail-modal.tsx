@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { GitPullRequest, ExternalLink } from 'lucide-react';
+import { GitPullRequest, ExternalLink, FileCode } from 'lucide-react';
 import type { GitHubContributor } from '@/lib/types/github';
 
 interface ContributorDetailModalProps {
@@ -149,11 +149,36 @@ export function ContributorDetailModal({
         <div className="space-y-6 py-4">
           <div>
             <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
+              <FileCode className="h-4 w-4 text-muted-foreground" />
+              Top files
+            </h4>
+            {contributor.topFiles?.length ? (
+              <ul className="space-y-1">
+                {contributor.topFiles.map((path) => (
+                  <li
+                    key={path}
+                    className="truncate rounded-lg bg-secondary/30 px-3 py-2 font-mono text-xs">
+                    {path}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No owned files recorded for this contributor.
+              </p>
+            )}
+          </div>
+          <div>
+            <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
               <GitPullRequest className="h-4 w-4 text-muted-foreground" />
               Recent 3 merged PRs
             </h4>
             <div className="space-y-2">
-              {contributor.recentPRs.map((pr, index) => (
+              {contributor.recentPRs.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No merged pull requests recorded.
+                </p>
+              ) : contributor.recentPRs.map((pr, index) => (
                 <a
                   key={index}
                   href={pr.url}

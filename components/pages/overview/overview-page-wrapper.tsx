@@ -6,6 +6,7 @@ import {
   useSyncGitHubStats,
 } from '@/lib/hooks/use-github-stats';
 import { useAppSelector } from '@/lib/store/hooks';
+import { trackedBranch } from '@/lib/github/branch';
 
 export function OverviewPageWrapper() {
   const selectedRepository = useAppSelector(
@@ -15,7 +16,7 @@ export function OverviewPageWrapper() {
   const params = {
     owner: selectedRepository?.owner || '',
     repo: selectedRepository?.name || '',
-    branch: selectedRepository?.default_branch || 'main',
+    branch: selectedRepository ? trackedBranch(selectedRepository) : 'main',
   };
 
   const { data: stats, isLoading, isFetching, error } = useGitHubStats(
