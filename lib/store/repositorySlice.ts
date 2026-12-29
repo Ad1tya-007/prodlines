@@ -7,14 +7,21 @@ interface Repository {
   name: string;
   default_branch: string;
   production_branch?: string | null;
+  description?: string | null;
+  private?: boolean;
+  language?: string | null;
+  stars?: number;
+  forks?: number;
 }
 
 interface RepositoryState {
   selectedRepository: Repository | null;
+  overviewScope: 'repo' | 'all';
 }
 
 const initialState: RepositoryState = {
   selectedRepository: null,
+  overviewScope: 'repo',
 };
 
 const repositorySlice = createSlice({
@@ -26,13 +33,22 @@ const repositorySlice = createSlice({
       action: PayloadAction<Repository | null>,
     ) => {
       state.selectedRepository = action.payload;
+      state.overviewScope = 'repo';
+    },
+    setOverviewScope: (state, action: PayloadAction<'repo' | 'all'>) => {
+      state.overviewScope = action.payload;
     },
     clearSelectedRepository: (state) => {
       state.selectedRepository = null;
+      state.overviewScope = 'repo';
     },
   },
 });
 
-export const { setSelectedRepository, clearSelectedRepository } =
+export const {
+  setSelectedRepository,
+  setOverviewScope,
+  clearSelectedRepository,
+} =
   repositorySlice.actions;
 export default repositorySlice.reducer;

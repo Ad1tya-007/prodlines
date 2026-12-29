@@ -1,4 +1,4 @@
-import type { GitHubStats, SyncCoverage } from '@/lib/types/github';
+import type { GitHubStats, RepoIdentity, SyncCoverage } from '@/lib/types/github';
 import {
   fetchPaginated,
   githubJson,
@@ -136,6 +136,30 @@ export async function fetchGitHubStats(
       `Failed to fetch repo: ${repoResponse.status} ${repoResponse.statusText}`,
     );
   }
+
+  const repoData = (await repoResponse.json()) as {
+    full_name?: string;
+    description?: string | null;
+    language?: string | null;
+    stargazers_count?: number;
+    forks_count?: number;
+    private?: boolean;
+    default_branch?: string;
+    owner?: { login?: string; avatar_url?: string };
+  };
+  const repository: RepoIdentity = {
+    owner,
+    name: repo,
+    fullName: repoData.full_name || `${owner}/${repo}`,
+    ownerAvatar:
+      repoData.owner?.avatar_url || `https://github.com/${owner}.png`,
+    description: repoData.description ?? null,
+    language: repoData.language ?? null,
+    stars: repoData.stargazers_count ?? 0,
+    forks: repoData.forks_count ?? 0,
+    private: Boolean(repoData.private),
+    defaultBranch: repoData.default_branch || branch,
+  };
 
   const branchResult = await githubJson<{ commit?: { sha?: string } }>(
     `${baseUrl}/repos/${owner}/${repo}/branches/${encodeURIComponent(branch)}`,
@@ -407,6 +431,7 @@ export async function fetchGitHubStats(
       return {
         id: username,
         username,
+        displayName: null as string | null,
         avatarUrl: `https://github.com/${username}.png`,
         productionLOC,
         percentShare: Math.round(percentShare * 10) / 10,
@@ -438,6 +463,21 @@ export async function fetchGitHubStats(
     .sort((a, b) => b.productionLOC - a.productionLOC)
     .slice(0, 12);
 
+  await mapPool(contributors, 4, async (contributor) => {
+    if (!/^[A-Za-z0-9-]+$/.test(contributor.username)) return;
+    try {
+      const user = await githubJson<{ name?: string | null }>(
+        `${baseUrl}/users/${contributor.username}`,
+        githubToken,
+      );
+      if (user.ok && user.data?.name) {
+        contributor.displayName = user.data.name;
+      }
+    } catch {
+      // Keep login-only labels if the users API fails.
+    }
+  });
+
   const syncCoverage: SyncCoverage = {
     commitsFetched: commitsPage.items.length,
     commitsTruncated: commitsPage.truncated,
@@ -461,6 +501,7 @@ export async function fetchGitHubStats(
     ownershipSource,
     branch,
     syncCoverage,
+    repository,
   };
 }
 
