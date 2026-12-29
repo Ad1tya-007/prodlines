@@ -36,6 +36,13 @@ export interface GitHubStatsTrend {
   up: boolean;
 }
 
+export interface GitHubStatsSnapshot {
+  createdAt: string;
+  productionLOC: number;
+  activeContributors: number;
+  mergedPrsCount: number;
+}
+
 export interface GitHubStats {
   productionLOC: number;
   activeContributors: number;
@@ -45,6 +52,8 @@ export interface GitHubStats {
   productionLOCTrend?: GitHubStatsTrend | null;
   /** Trend vs previous sync (null when no previous snapshot) */
   activeContributorsTrend?: GitHubStatsTrend | null;
+  /** Snapshot history for trend charts (oldest first when returned by the API) */
+  snapshots?: GitHubStatsSnapshot[];
 }
 
 import type { LucideIcon } from 'lucide-react';

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --experimental-strip-types --test lib/**/*.test.ts",
     "create-types": "npx supabase gen types typescript --project-id <REPLACE_WITH_PROJECT_ID> > lib/supabase/types.ts"
   },
   "dependencies": {

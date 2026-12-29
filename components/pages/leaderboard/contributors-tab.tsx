@@ -16,6 +16,12 @@ import { Search, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { GitHubContributor } from '@/lib/types/github';
 import { ContributorDetailModal } from './contributor-detail-modal';
+import { OwnershipShareBar } from '@/components/leaderboard/ownership-share-bar';
+import { TopThreePodium } from '@/components/leaderboard/top-three-podium';
+import {
+  remainingAfterPodium,
+  topThreeByProductionLOC,
+} from '@/lib/leaderboard/ui';
 
 interface ContributorsTabProps {
   contributors: GitHubContributor[];
@@ -26,6 +32,13 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
     useState<GitHubContributor | null>(null);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('loc');
+
+  const podium = topThreeByProductionLOC(contributors);
+  const rankById = new Map(
+    [...contributors]
+      .sort((a, b) => b.productionLOC - a.productionLOC)
+      .map((contributor, index) => [contributor.id, index + 1]),
+  );
 
   let filteredContributors = contributors.filter((c) =>
     c.username.toLowerCase().includes(search.toLowerCase())
@@ -49,6 +62,11 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
     );
   }
 
+  const showPodium = !search && (sortBy === 'loc' || sortBy === 'share');
+  const tableContributors = showPodium
+    ? remainingAfterPodium(filteredContributors, podium)
+    : filteredContributors;
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-3">
@@ -62,7 +80,7 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
           />
         </div>
         <Select value={sortBy} onValueChange={setSortBy}>
-          <SelectTrigger className="w-full sm:w-40 hover-button bg-secondary/50">
+          <SelectTrigger className="w-full sm:w-48 hover-button bg-secondary/50">
             <ArrowUpDown className="h-4 w-4 mr-2" />
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
@@ -77,6 +95,13 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
 
       <Card className="hover-card bg-card/50 border-border/50">
         <CardContent className="p-0">
+          {showPodium && (
+            <TopThreePodium
+              contributors={podium}
+              onSelect={setSelectedContributor}
+            />
+          )}
+
           <div className="hidden sm:grid grid-cols-12 gap-4 px-4 py-3 border-b border-border/50 text-xs font-medium text-muted-foreground">
             <div className="col-span-1">Rank</div>
             <div className="col-span-4">Contributor</div>
@@ -86,69 +111,77 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
           </div>
 
           <div className="divide-y divide-border/50">
-            {filteredContributors.map((contributor, index) => {
-              const rank = index + 1;
-              const isTopThree = rank <= 3;
+            {tableContributors.map((contributor) => {
+              const rank = rankById.get(contributor.id) ?? 0;
+              const isTopThree = rank > 0 && rank <= 3;
 
               return (
                 <button
                   key={contributor.id}
                   onClick={() => setSelectedContributor(contributor)}
-                  className="w-full grid grid-cols-12 gap-4 px-4 py-3 hover:bg-secondary/50 transition-all duration-200 group text-left items-center">
-                  <div className="col-span-1">
-                    <span
-                      className={cn(
-                        'font-bold text-lg',
-                        rank === 1 && 'text-amber-500',
-                        rank === 2 && 'text-zinc-400',
-                        rank === 3 && 'text-amber-700',
-                        rank > 3 && 'text-muted-foreground'
-                      )}>
-                      {rank}
-                    </span>
-                  </div>
-                  <div className="col-span-4 flex items-center gap-3">
-                    <Avatar
-                      className={cn(
-                        'h-9 w-9 transition-all duration-200 group-hover:rounded-none',
-                        isTopThree &&
-                          'ring-2 ring-offset-2 ring-offset-background',
-                        rank === 1 && 'ring-amber-500',
-                        rank === 2 && 'ring-zinc-400',
-                        rank === 3 && 'ring-amber-700'
-                      )}>
-                      <AvatarImage
-                        src={contributor.avatarUrl}
-                        alt={contributor.username}
-                      />
-                      <AvatarFallback className="bg-secondary text-foreground text-sm">
-                        {contributor.username.slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-medium hover:underline cursor-pointer">
-                        {contributor.username}
-                      </p>
-                      <p className="text-xs text-muted-foreground sm:hidden">
-                        {contributor.productionLOC.toLocaleString()} LOC
-                      </p>
+                  className="w-full px-4 py-3 hover:bg-secondary/50 transition-all duration-200 group text-left">
+                  <div className="grid grid-cols-12 gap-4 items-center">
+                    <div className="col-span-1">
+                      <span
+                        className={cn(
+                          'font-bold text-lg',
+                          rank === 1 && 'text-amber-500',
+                          rank === 2 && 'text-zinc-400',
+                          rank === 3 && 'text-amber-700',
+                          rank > 3 && 'text-muted-foreground'
+                        )}>
+                        {rank}
+                      </span>
+                    </div>
+                    <div className="col-span-4 flex items-center gap-3">
+                      <Avatar
+                        className={cn(
+                          'h-9 w-9 transition-all duration-200 group-hover:rounded-none',
+                          isTopThree &&
+                            'ring-2 ring-offset-2 ring-offset-background',
+                          rank === 1 && 'ring-amber-500',
+                          rank === 2 && 'ring-zinc-400',
+                          rank === 3 && 'ring-amber-700'
+                        )}>
+                        <AvatarImage
+                          src={contributor.avatarUrl}
+                          alt={contributor.username}
+                        />
+                        <AvatarFallback className="bg-secondary text-foreground text-sm">
+                          {contributor.username.slice(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium hover:underline cursor-pointer">
+                          {contributor.username}
+                        </p>
+                        <p className="text-xs text-muted-foreground sm:hidden">
+                          {contributor.productionLOC.toLocaleString()} LOC
+                        </p>
+                      </div>
+                    </div>
+                    <div className="hidden sm:block col-span-3 text-right">
+                      <span className="font-mono">
+                        {contributor.productionLOC.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="col-span-2 text-right">
+                      <Badge variant="secondary" className="font-mono">
+                        {contributor.percentShare}%
+                      </Badge>
+                    </div>
+                    <div className="col-span-2 flex items-center justify-end gap-1">
+                      <span className="font-mono">
+                        {contributor.contributions}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity ml-2" />
                     </div>
                   </div>
-                  <div className="hidden sm:block col-span-3 text-right">
-                    <span className="font-mono">
-                      {contributor.productionLOC.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="col-span-2 text-right">
-                    <Badge variant="secondary" className="font-mono">
-                      {contributor.percentShare}%
-                    </Badge>
-                  </div>
-                  <div className="col-span-2 flex items-center justify-end gap-1">
-                    <span className="font-mono">
-                      {contributor.contributions}
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity ml-2" />
+                  <div className="mt-2 sm:pl-[8.333%]">
+                    <OwnershipShareBar
+                      percentShare={contributor.percentShare}
+                      rank={rank}
+                    />
                   </div>
                 </button>
               );

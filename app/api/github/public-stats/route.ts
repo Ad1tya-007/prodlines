@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { fetchGitHubStats } from '@/lib/github/stats';
+import { recordPublicSnapshot } from '@/lib/github/public-snapshots';
 import type { GitHubStats } from '@/lib/types/github';
 
 export async function GET(request: Request) {
@@ -28,7 +29,8 @@ export async function GET(request: Request) {
 
     try {
       const stats = await fetchGitHubStats(owner, repo, branch, githubToken);
-      return NextResponse.json(stats);
+      const snapshots = recordPublicSnapshot(owner, repo, branch, stats);
+      return NextResponse.json({ ...stats, snapshots });
     } catch (error) {
       // Check if it's a 404 error (repo not found or private)
       if (error instanceof Error) {

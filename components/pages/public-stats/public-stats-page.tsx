@@ -18,6 +18,7 @@ import type { KPICard as KPICardType } from '@/lib/types/github';
 import { KPICard, KPICardSkeleton } from '../overview/kpi-card';
 import { OverviewLeaderboard } from '../overview/overview-leaderboard';
 import { OverviewLoadingState } from '../overview/overview-states';
+import { SnapshotTrendCharts } from '../overview/snapshot-trend-charts';
 import { ContributorsTab } from '../leaderboard/contributors-tab';
 import { usePublicGitHubStats } from '@/lib/hooks/use-public-github-stats';
 import { toast } from 'sonner';
@@ -335,6 +336,8 @@ export function PublicStatsPage() {
                           <KPICard key={card.title} card={card} index={index} />
                         ))}
                   </div>
+
+                  <SnapshotTrendCharts snapshots={stats.snapshots} />
 
                   <div className="min-w-0 overflow-hidden">
                     <OverviewLeaderboard

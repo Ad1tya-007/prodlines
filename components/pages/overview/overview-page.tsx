@@ -9,6 +9,7 @@ import { KPICard, KPICardSkeleton } from './kpi-card';
 import { OverviewLeaderboard } from './overview-leaderboard';
 import { OverviewEmptyState } from './overview-empty-state';
 import { OverviewErrorState, OverviewLoadingState } from './overview-states';
+import { SnapshotTrendCharts } from './snapshot-trend-charts';
 import { toast } from 'sonner';
 
 const resultHasError = (result: unknown): result is { error?: unknown } =>
@@ -174,6 +175,8 @@ export function OverviewPage({
                   <KPICard key={card.title} card={card} index={index} />
                 ))}
           </div>
+
+          <SnapshotTrendCharts snapshots={stats.snapshots} />
 
           <OverviewLeaderboard
             contributors={stats.contributors}

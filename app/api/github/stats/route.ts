@@ -17,16 +17,29 @@ async function getStatsWithTrends(
 ): Promise<GitHubStats> {
   const { data: snapshots } = await supabase
     .from('github_stats_snapshots')
-    .select('production_loc, active_contributors')
+    .select('production_loc, active_contributors, merged_prs_count, created_at')
     .eq('user_id', userId)
     .eq('owner', owner)
     .eq('repo', repo)
     .eq('branch', branch)
     .order('created_at', { ascending: false })
-    .limit(2)
+    .limit(30)
+
+  const history = (snapshots ?? [])
+    .slice()
+    .reverse()
+    .map((snapshot) => ({
+      createdAt: snapshot.created_at,
+      productionLOC: snapshot.production_loc,
+      activeContributors: snapshot.active_contributors,
+      mergedPrsCount: snapshot.merged_prs_count,
+    }))
 
   if (!snapshots || snapshots.length < 2) {
-    return stats
+    return {
+      ...stats,
+      snapshots: history,
+    }
   }
 
   const [curr, prev] = snapshots
@@ -43,6 +56,7 @@ async function getStatsWithTrends(
     ...stats,
     productionLOCTrend: productionLOCTrend ?? undefined,
     activeContributorsTrend: activeContributorsTrend ?? undefined,
+    snapshots: history,
   }
 }
 
