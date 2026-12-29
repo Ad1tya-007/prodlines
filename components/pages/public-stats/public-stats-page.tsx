@@ -27,6 +27,7 @@ import { KPICard, KPICardSkeleton } from '../overview/kpi-card';
 import { OverviewLeaderboard } from '../overview/overview-leaderboard';
 import { OverviewLoadingState } from '../overview/overview-states';
 import { SnapshotTrendCharts } from '../overview/snapshot-trend-charts';
+import { RepoIdentity } from '@/components/repos/repo-identity';
 import { ContributorsTab } from '../leaderboard/contributors-tab';
 import { usePublicGitHubStats } from '@/lib/hooks/use-public-github-stats';
 import { toast } from 'sonner';
@@ -337,6 +338,14 @@ export function PublicStatsPage() {
                       {stats.syncCoverage.treeFilesBlamed} of{' '}
                       {stats.syncCoverage.treeFilesConsidered} source files
                     </p>
+                  )}
+                  {stats?.repository && (
+                    <div className="mt-3">
+                      <RepoIdentity
+                        identity={stats.repository}
+                        branch={stats.branch || repoParams.branch}
+                      />
+                    </div>
                   )}
                 </div>
                 <Button

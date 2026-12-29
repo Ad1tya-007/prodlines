@@ -10,6 +10,7 @@ export interface PullRequest {
 export interface GitHubContributor {
   id: string;
   username: string;
+  displayName?: string | null;
   avatarUrl: string;
   productionLOC: number;
   percentShare: number;
@@ -58,11 +59,38 @@ export interface SyncCoverage {
   treeTruncated: boolean;
 }
 
+export interface RepoIdentity {
+  owner: string;
+  name: string;
+  fullName: string;
+  ownerAvatar: string;
+  description: string | null;
+  language: string | null;
+  stars: number;
+  forks: number;
+  private: boolean;
+  defaultBranch: string;
+}
+
+export interface TeamRepoSummary {
+  owner: string;
+  name: string;
+  fullName: string;
+  language: string | null;
+  stars: number;
+  productionLOC: number;
+  activeContributors: number;
+  branch: string;
+  synced: boolean;
+}
+
 export interface GitHubStats {
   productionLOC: number;
   activeContributors: number;
   lastSync: string;
   contributors: GitHubContributor[];
+  repository?: RepoIdentity;
+  teamRepos?: TeamRepoSummary[];
   /** Trend vs previous sync (null when no previous snapshot) */
   productionLOCTrend?: GitHubStatsTrend | null;
   /** Trend vs previous sync (null when no previous snapshot) */

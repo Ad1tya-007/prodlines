@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   AlertDialog,
@@ -25,6 +23,7 @@ import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import { clearSelectedRepository } from '@/lib/store/repositorySlice';
 import { ProductionBranchPicker } from './production-branch-picker';
 import { trackedBranch } from '@/lib/github/branch';
+import { RepoIdentity } from '@/components/repos/repo-identity';
 
 export function ManageRepositories() {
   const [search, setSearch] = useState('');
@@ -164,24 +163,25 @@ export function ManageRepositories() {
                 key={repo.id}
                 className="flex items-center justify-between p-4 rounded-xl border bg-card/50 border-border/50 hover:bg-secondary/50 transition-all duration-200 hover:rounded-none group">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <Avatar className="h-10 w-10 shrink-0">
-                    <AvatarFallback className="text-xs bg-secondary">
-                      {repo.owner.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium truncate">
-                        {repo.full_name}
-                      </span>
-                      <Badge variant="outline" className="text-xs shrink-0">
-                        <GitBranch className="h-3 w-3 mr-1" />
-                        {trackedBranch(repo)}
-                      </Badge>
+                    <RepoIdentity
+                      identity={{
+                        owner: repo.owner,
+                        name: repo.name,
+                        fullName: repo.full_name,
+                        description: repo.description ?? null,
+                        language: repo.language ?? null,
+                        stars: repo.stars ?? 0,
+                        forks: repo.forks ?? 0,
+                        private: Boolean(repo.private),
+                        ownerAvatar: `https://github.com/${repo.owner}.png`,
+                        defaultBranch: repo.default_branch,
+                      }}
+                      branch={trackedBranch(repo)}
+                    />
+                    <div className="flex items-center gap-2 mt-2">
                       <ProductionBranchPicker repo={repo} />
-                    </div>
-                    <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                      <span>
+                      <span className="text-xs text-muted-foreground">
                         Last synced: {formatDate(repo.last_synced_at)}
                       </span>
                     </div>

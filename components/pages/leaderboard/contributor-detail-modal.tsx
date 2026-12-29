@@ -35,7 +35,7 @@ export function ContributorDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
             <Avatar className="h-12 w-12">
@@ -48,7 +48,14 @@ export function ContributorDetailModal({
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-row items-center gap-2">
-              <span className="text-xl">{contributor.username}</span>
+              <span className="text-xl">
+                {contributor.displayName || contributor.username}
+              </span>
+              {contributor.displayName && (
+                <span className="text-sm text-muted-foreground">
+                  @{contributor.username}
+                </span>
+              )}
               <a
                 href={`https://github.com/${contributor.username}`}
                 target="_blank"
@@ -103,6 +110,16 @@ export function ContributorDetailModal({
                 {formatDate(contributor.lastActivityAt)}
               </p>
               <p className="text-xs text-muted-foreground">Last active</p>
+            </div>
+            <div className="text-center p-3 rounded-xl bg-secondary/50">
+              <p className="text-2xl font-bold">
+                {formatDate(contributor.firstActivityAt)}
+              </p>
+              <p className="text-xs text-muted-foreground">First active</p>
+            </div>
+            <div className="text-center p-3 rounded-xl bg-secondary/50">
+              <p className="text-2xl font-bold">{contributor.recentCommits}</p>
+              <p className="text-xs text-muted-foreground">Commits, 30 days</p>
             </div>
           </div>
         </DialogHeader>
@@ -193,6 +210,10 @@ export function ContributorDetailModal({
                       <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                     <p className="truncate">{pr.title}</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      +{pr.linesAdded.toLocaleString()} / -
+                      {pr.linesDeleted.toLocaleString()}
+                    </p>
                   </div>
                 </a>
               ))}

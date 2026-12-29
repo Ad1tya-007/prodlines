@@ -153,7 +153,7 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
                       </Avatar>
                       <div>
                         <p className="font-medium hover:underline cursor-pointer">
-                          {contributor.username}
+                          {contributor.displayName || contributor.username}
                         </p>
                         <p className="text-xs text-muted-foreground sm:hidden">
                           {contributor.productionLOC.toLocaleString()} LOC

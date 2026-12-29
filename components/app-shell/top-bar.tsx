@@ -33,6 +33,7 @@ import { useSavedRepositories } from '@/lib/hooks/use-repositories';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import {
   setSelectedRepository,
+  setOverviewScope,
   clearSelectedRepository,
 } from '@/lib/store/repositorySlice';
 import { useTheme } from 'next-themes';
@@ -55,6 +56,9 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
   const selectedRepository = useAppSelector(
     (state) => state.repository.selectedRepository,
   );
+  const overviewScope = useAppSelector(
+    (state) => state.repository.overviewScope,
+  );
   const { data: repositories = [], isLoading: reposLoading } =
     useSavedRepositories();
 
@@ -71,6 +75,10 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
   }, [repositories, selectedRepository, dispatch]);
 
   const handleRepoChange = (fullName: string) => {
+    if (fullName === '__all__') {
+      dispatch(setOverviewScope('all'));
+      return;
+    }
     const repo = repositories.find((r) => r.full_name === fullName);
     if (repo) {
       dispatch(setSelectedRepository(repo));
@@ -125,12 +133,24 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
             <div className="w-48 md:w-56 h-10 bg-secondary/50 border border-border/50 rounded-md animate-pulse" />
           ) : repositories.length > 0 ? (
             <Select
-              value={selectedRepository?.full_name || ''}
+              value={
+                overviewScope === 'all'
+                  ? '__all__'
+                  : selectedRepository?.full_name || ''
+              }
               onValueChange={handleRepoChange}>
               <SelectTrigger className="w-64 hover-button bg-secondary/50 border-border/50">
                 <SelectValue placeholder="Select repository" />
               </SelectTrigger>
               <SelectContent>
+                {repositories.length > 1 && (
+                  <SelectItem value="__all__">
+                    <div className="flex items-center gap-2">
+                      <GitBranch className="h-4 w-4 text-muted-foreground" />
+                      <span>All repositories</span>
+                    </div>
+                  </SelectItem>
+                )}
                 {repositories.map((repo) => (
                   <SelectItem key={repo.id} value={repo.full_name}>
                     <div className="flex items-center gap-2">

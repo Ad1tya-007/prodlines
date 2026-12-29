@@ -7,6 +7,7 @@ import { GitBranch, Clock, Share2, Users, Check } from 'lucide-react';
 import type { GitHubStats } from '@/lib/types/github';
 import { ContributorsTab } from './contributors-tab';
 import { trackedBranch } from '@/lib/github/branch';
+import { RepoIdentity } from '@/components/repos/repo-identity';
 
 export interface RepoInfo {
   id: string;
@@ -16,6 +17,11 @@ export interface RepoInfo {
   default_branch: string;
   production_branch?: string | null;
   last_synced_at?: string;
+  description?: string | null;
+  private?: boolean;
+  language?: string | null;
+  stars?: number;
+  forks?: number;
 }
 
 interface LeaderboardPageProps {
@@ -108,6 +114,28 @@ export function LeaderboardPage({
                 ? ' (history truncated)'
                 : ''}
             </p>
+          )}
+          {repoInfo && (
+            <div className="mt-3">
+              <RepoIdentity
+                identity={{
+                  owner: repoInfo.owner,
+                  name: repoInfo.name,
+                  fullName: repoInfo.full_name,
+                  description:
+                    stats?.repository?.description ?? repoInfo.description ?? null,
+                  language: stats?.repository?.language ?? repoInfo.language ?? null,
+                  stars: stats?.repository?.stars ?? repoInfo.stars ?? 0,
+                  forks: stats?.repository?.forks ?? repoInfo.forks ?? 0,
+                  private: stats?.repository?.private ?? repoInfo.private ?? false,
+                  ownerAvatar:
+                    stats?.repository?.ownerAvatar ||
+                    `https://github.com/${repoInfo.owner}.png`,
+                  defaultBranch: repoInfo.default_branch,
+                }}
+                branch={trackedBranch(repoInfo)}
+              />
+            </div>
           )}
         </div>
         <Button

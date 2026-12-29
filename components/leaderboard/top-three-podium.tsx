@@ -59,7 +59,9 @@ export function TopThreePodium({ contributors, onSelect }: TopThreePodiumProps) 
               </AvatarFallback>
             </Avatar>
             <div className="text-center min-w-0 w-full">
-              <p className="font-medium truncate">{contributor.username}</p>
+              <p className="font-medium truncate">
+                {contributor.displayName || contributor.username}
+              </p>
               <p className="font-mono text-sm text-muted-foreground">
                 {contributor.productionLOC.toLocaleString()} LOC
               </p>

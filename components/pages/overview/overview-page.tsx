@@ -4,7 +4,13 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Code2, Users, Clock, GitBranch, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { GitHubStats, KPICard as KPICardType } from '@/lib/types/github';
+import type {
+  GitHubStats,
+  KPICard as KPICardType,
+  RepoIdentity as RepoIdentityType,
+  TeamRepoSummary,
+} from '@/lib/types/github';
+import { RepoIdentity } from '@/components/repos/repo-identity';
 import { KPICard, KPICardSkeleton } from './kpi-card';
 import { OverviewLeaderboard } from './overview-leaderboard';
 import { OverviewEmptyState } from './overview-empty-state';
@@ -22,6 +28,8 @@ interface OverviewPageProps {
   error?: string | null;
   repoOwner?: string;
   repoName?: string;
+  identity?: RepoIdentityType;
+  teamRepos?: TeamRepoSummary[];
   onSync?: () => Promise<unknown>;
 }
 
@@ -52,6 +60,8 @@ export function OverviewPage({
   error,
   repoOwner,
   repoName,
+  identity,
+  teamRepos,
   onSync,
 }: OverviewPageProps) {
   const [lastSyncFormatted, setLastSyncFormatted] =
@@ -147,6 +157,11 @@ export function OverviewPage({
                 : 'Estimated from recent commit additions'}
             </p>
           )}
+          {identity && (
+            <div className="mt-3">
+              <RepoIdentity identity={identity} branch={stats?.branch} />
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -183,6 +198,31 @@ export function OverviewPage({
                   <KPICard key={card.title} card={card} index={index} />
                 ))}
           </div>
+
+          {teamRepos && teamRepos.length > 0 && (
+            <div className="grid gap-2">
+              {teamRepos.map((repo) => (
+                <div
+                  key={repo.fullName}
+                  className="flex items-center justify-between rounded-xl border border-border/50 bg-card/50 px-4 py-3">
+                  <div>
+                    <p className="font-medium">{repo.fullName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {repo.language || 'Unknown language'} · {repo.stars} stars ·{' '}
+                      {repo.branch}
+                      {repo.synced ? '' : ' · not synced'}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono text-sm">
+                      {repo.productionLOC.toLocaleString()}
+                    </p>
+                    <p className="text-xs text-muted-foreground">LOC</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <SnapshotTrendCharts snapshots={stats.snapshots} />
 
