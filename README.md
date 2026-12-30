@@ -29,7 +29,7 @@ A dashboard that shows production code ownership across your engineering team. C
    npm install
    ```
 
-2. Add environment variables (see `.env.example` if present, or create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and configure Supabase Auth for GitHub OAuth). Apply Supabase migrations, including `20261230000001_ownership_features.sql`. Set `GITHUB_TOKEN` for public stats and scheduled sync, `SUPABASE_SERVICE_ROLE_KEY` for shared cache writes, and `CRON_SECRET` for `/api/cron/sync`.
+2. Add environment variables (see `.env.example` if present, or create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and configure Supabase Auth for GitHub OAuth). Apply Supabase migrations, including `20261230000001_ownership_features.sql`. Set `GITHUB_TOKEN` for public stats and scheduled sync, `SUPABASE_SERVICE_ROLE_KEY` for shared cache writes, and `CRON_SECRET` for `/api/cron/sync`. Point any scheduler at `GET /api/cron/sync` with `Authorization: Bearer $CRON_SECRET`.
 
 3. Run the dev server:
 
