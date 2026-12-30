@@ -9,6 +9,9 @@ A dashboard that shows production code ownership across your engineering team. C
 - **Trend tracking** — Compare snapshots over time to see how LOC and contributor counts change
 - **Notifications** — Email, Discord, and Slack alerts when stats sync
 - **Read-only access** — Uses GitHub OAuth; no tokens stored and no writes to your repos
+- **Ownership depth** — Incremental blame cache, directory maps, bus factor, CODEOWNERS drift, identity mailmap, PR impact, and half-life
+- **Shared snapshots** — One compute per repo and branch, served only after a GitHub access check
+- **Scheduled sync** — `/api/cron/sync` honors auto-sync settings when `CRON_SECRET` is set
 
 ## Tech stack
 
@@ -26,7 +29,7 @@ A dashboard that shows production code ownership across your engineering team. C
    npm install
    ```
 
-2. Add environment variables (see `.env.example` if present, or create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and configure Supabase Auth for GitHub OAuth).
+2. Add environment variables (see `.env.example` if present, or create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and configure Supabase Auth for GitHub OAuth). Apply Supabase migrations, including `20261230000001_ownership_features.sql`. Set `GITHUB_TOKEN` for public stats and scheduled sync, `SUPABASE_SERVICE_ROLE_KEY` for shared cache writes, and `CRON_SECRET` for `/api/cron/sync`.
 
 3. Run the dev server:
 

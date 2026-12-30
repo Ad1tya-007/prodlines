@@ -121,6 +121,14 @@ export function ContributorDetailModal({
               <p className="text-2xl font-bold">{contributor.recentCommits}</p>
               <p className="text-xs text-muted-foreground">Commits, 30 days</p>
             </div>
+            <div className="text-center p-3 rounded-xl bg-secondary/50">
+              <p className="text-2xl font-bold">
+                {contributor.survivingRatio != null
+                  ? `${contributor.survivingRatio}%`
+                  : '—'}
+              </p>
+              <p className="text-xs text-muted-foreground">Half-life kept</p>
+            </div>
           </div>
         </DialogHeader>
 

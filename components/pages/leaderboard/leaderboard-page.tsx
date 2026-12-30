@@ -8,6 +8,12 @@ import type { GitHubStats } from '@/lib/types/github';
 import { ContributorsTab } from './contributors-tab';
 import { trackedBranch } from '@/lib/github/branch';
 import { RepoIdentity } from '@/components/repos/repo-identity';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { KnowledgeRiskCards } from '@/components/ownership/knowledge-risk-cards';
+import { DirectoryMap } from '@/components/ownership/directory-map';
+import { CodeownersDriftPanel } from '@/components/ownership/codeowners-drift';
+import { PrImpactPanel } from '@/components/ownership/pr-impact-panel';
+import { ContributorHistoryChart } from '@/components/ownership/contributor-history-chart';
 
 export interface RepoInfo {
   id: string;
@@ -106,7 +112,8 @@ export function LeaderboardPage({
             <p className="text-xs text-muted-foreground mt-1">
               Synced {stats.syncCoverage.commitsFetched} commits,{' '}
               {stats.syncCoverage.pullRequestsFetched} closed PRs, blamed{' '}
-              {stats.syncCoverage.treeFilesBlamed} of{' '}
+              {stats.syncCoverage.treeFilesBlamed} new /{' '}
+              {stats.syncCoverage.treeFilesReused ?? 0} reused of{' '}
               {stats.syncCoverage.treeFilesConsidered} source files
               {stats.syncCoverage.commitsTruncated ||
               stats.syncCoverage.pullRequestsTruncated ||
@@ -158,12 +165,32 @@ export function LeaderboardPage({
 
       {stats && (
         <div className="space-y-4">
-          <Badge variant="outline" className="flex items-center gap-1">
-            <Users className="h-4 w-4 mr-2" />
-            Contributors
-          </Badge>
-
-          <ContributorsTab contributors={contributors} />
+          <KnowledgeRiskCards stats={stats} />
+          <ContributorHistoryChart stats={stats} />
+          <Tabs defaultValue="contributors">
+            <TabsList>
+              <TabsTrigger value="contributors">Contributors</TabsTrigger>
+              <TabsTrigger value="directories">Directories</TabsTrigger>
+              <TabsTrigger value="codeowners">CODEOWNERS</TabsTrigger>
+              <TabsTrigger value="prs">PR impact</TabsTrigger>
+            </TabsList>
+            <TabsContent value="contributors">
+              <ContributorsTab contributors={contributors} />
+            </TabsContent>
+            <TabsContent value="directories">
+              <DirectoryMap stats={stats} />
+            </TabsContent>
+            <TabsContent value="codeowners">
+              <CodeownersDriftPanel stats={stats} />
+            </TabsContent>
+            <TabsContent value="prs">
+              <PrImpactPanel
+                owner={owner}
+                repo={repo}
+                branch={repoInfo ? trackedBranch(repoInfo) : stats.branch || 'main'}
+              />
+            </TabsContent>
+          </Tabs>
         </div>
       )}
     </div>

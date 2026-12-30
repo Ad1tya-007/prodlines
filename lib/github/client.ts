@@ -18,11 +18,44 @@ export function parseNextLink(linkHeader: string | null): string | null {
   return null;
 }
 
+export interface RateLimitSnapshot {
+  remaining: number | null;
+  resetAt: number | null;
+  retryAfterMs: number | null;
+}
+
+let lastRateLimit: RateLimitSnapshot = {
+  remaining: null,
+  resetAt: null,
+  retryAfterMs: null,
+};
+
+export function getLastRateLimit(): RateLimitSnapshot {
+  return lastRateLimit;
+}
+
+export function parseRateLimit(headers: Headers): RateLimitSnapshot {
+  const remainingRaw = headers.get('x-ratelimit-remaining');
+  const resetRaw = headers.get('x-ratelimit-reset');
+  const retryRaw = headers.get('retry-after');
+  return {
+    remaining: remainingRaw !== null ? Number(remainingRaw) : null,
+    resetAt: resetRaw !== null ? Number(resetRaw) * 1000 : null,
+    retryAfterMs: retryRaw !== null ? Number(retryRaw) * 1000 : null,
+  };
+}
+
+export function hasRateLimitBudget(minimum = 20): boolean {
+  if (lastRateLimit.remaining === null) return true;
+  return lastRateLimit.remaining >= minimum;
+}
+
 export async function githubJson<T>(
   url: string,
   token: string,
 ): Promise<{ ok: boolean; status: number; data: T | null; next: string | null }> {
   const response = await fetch(url, { headers: githubHeaders(token) });
+  lastRateLimit = parseRateLimit(response.headers);
   const next = parseNextLink(response.headers.get('link'));
   if (!response.ok) {
     return { ok: false, status: response.status, data: null, next };
@@ -98,6 +131,10 @@ export async function githubGraphql<T>(
     },
     body: JSON.stringify({ query, variables }),
   });
+  lastRateLimit = parseRateLimit(response.headers);
+  if (response.status === 403 || response.status === 429) {
+    throw new Error(`GitHub GraphQL rate limited: ${response.status}`);
+  }
   if (!response.ok) {
     throw new Error(`GitHub GraphQL failed: ${response.status}`);
   }

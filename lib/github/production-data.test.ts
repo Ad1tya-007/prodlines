@@ -6,6 +6,7 @@ import {
   aggregateTreeOwnership,
   isProductionSourceFile,
   ownershipFromBlame,
+  planIncrementalBlame,
   selectBlameFiles,
   topFilePaths,
 } from './tree-ownership.ts';
@@ -42,6 +43,15 @@ describe('tree ownership', () => {
       ['b.js', 'a.js'],
     );
     assert.equal(selected.truncated, false);
+  });
+
+  it('plans reuse when the blob SHA is unchanged', () => {
+    const plan = planIncrementalBlame(
+      [{ path: 'a.js', type: 'blob', sha: 'abc', size: 10 }],
+      [{ path: 'a.js', blobSha: 'abc', linesByLogin: { ada: 2 } }],
+    );
+    assert.equal(plan.reused[0]?.linesByLogin.ada, 2);
+    assert.equal(plan.stale.length, 0);
   });
 
   it('counts current lines from blame ranges', () => {

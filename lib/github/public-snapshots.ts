@@ -7,6 +7,14 @@ function snapshotKey(owner: string, repo: string, branch: string) {
   return `${owner}/${repo}@${branch}`.toLowerCase();
 }
 
+export function readPublicSnapshots(
+  owner: string,
+  repo: string,
+  branch: string,
+): GitHubStatsSnapshot[] {
+  return publicSnapshots.get(snapshotKey(owner, repo, branch)) ?? [];
+}
+
 export function recordPublicSnapshot(
   owner: string,
   repo: string,
