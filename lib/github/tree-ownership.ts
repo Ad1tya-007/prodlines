@@ -1,6 +1,6 @@
 import { githubGraphql, githubJson } from './client';
 
-export const MAX_BLAME_FILES = 40;
+export const MAX_BLAME_FILES = 120;
 export const MAX_FILE_BYTES = 250_000;
 export const BLAME_BATCH_SIZE = 5;
 
@@ -73,17 +73,29 @@ export interface GitTreeBlob {
   path: string;
   type: string;
   size?: number;
+  sha?: string;
 }
 
 export interface BlameRange {
   startingLine: number;
   endingLine: number;
   login: string;
+  name?: string;
+  email?: string;
 }
 
 export interface FileOwnership {
   path: string;
+  blobSha?: string;
   linesByLogin: Record<string, number>;
+  ranges?: BlameRange[];
+}
+
+export interface CachedFileOwnership {
+  path: string;
+  blobSha: string;
+  linesByLogin: Record<string, number>;
+  ranges?: BlameRange[];
 }
 
 export function isProductionSourceFile(path: string, size = 0): boolean {
@@ -127,6 +139,7 @@ export function linesInRange(range: BlameRange): number {
 export function ownershipFromBlame(
   path: string,
   ranges: BlameRange[],
+  blobSha?: string,
 ): FileOwnership {
   const linesByLogin: Record<string, number> = {};
   for (const range of ranges) {
@@ -134,7 +147,35 @@ export function ownershipFromBlame(
     linesByLogin[range.login] =
       (linesByLogin[range.login] ?? 0) + linesInRange(range);
   }
-  return { path, linesByLogin };
+  return { path, blobSha, linesByLogin, ranges };
+}
+
+export function planIncrementalBlame(
+  selected: GitTreeBlob[],
+  cache: CachedFileOwnership[],
+): {
+  reused: FileOwnership[];
+  stale: GitTreeBlob[];
+} {
+  const byPath = new Map(cache.map((entry) => [entry.path, entry]));
+  const reused: FileOwnership[] = [];
+  const stale: GitTreeBlob[] = [];
+
+  for (const file of selected) {
+    const cached = byPath.get(file.path);
+    if (cached && file.sha && cached.blobSha === file.sha) {
+      reused.push({
+        path: file.path,
+        blobSha: file.sha,
+        linesByLogin: cached.linesByLogin,
+        ranges: cached.ranges,
+      });
+    } else {
+      stale.push(file);
+    }
+  }
+
+  return { reused, stale };
 }
 
 export function aggregateTreeOwnership(files: FileOwnership[]): {
@@ -210,6 +251,7 @@ function blameQuery(paths: string[]): string {
           commit {
             author {
               name
+              email
               user { login }
             }
           }
@@ -237,6 +279,7 @@ export async function blameFiles(
   ref: string,
   paths: string[],
   token: string,
+  shaByPath: Record<string, string> = {},
 ): Promise<FileOwnership[]> {
   const ownership: FileOwnership[] = [];
 
@@ -251,7 +294,13 @@ export async function blameFiles(
               ranges?: Array<{
                 startingLine: number;
                 endingLine: number;
-                commit?: { author?: { name?: string; user?: { login?: string } } };
+                commit?: {
+                  author?: {
+                    name?: string;
+                    email?: string;
+                    user?: { login?: string };
+                  };
+                };
               }>;
             }
           >;
@@ -268,14 +317,19 @@ export async function blameFiles(
         ownership.push(
           ownershipFromBlame(
             path,
-            ranges.map((range) => ({
-              startingLine: range.startingLine,
-              endingLine: range.endingLine,
-              login:
-                range.commit?.author?.user?.login ||
-                range.commit?.author?.name ||
-                '',
-            })),
+            ranges.map((range) => {
+              const name = range.commit?.author?.name || '';
+              const email = range.commit?.author?.email || '';
+              const login = range.commit?.author?.user?.login || name || email;
+              return {
+                startingLine: range.startingLine,
+                endingLine: range.endingLine,
+                login,
+                name,
+                email,
+              };
+            }),
+            shaByPath[path],
           ),
         );
       });
@@ -285,4 +339,27 @@ export async function blameFiles(
   }
 
   return ownership;
+}
+
+export async function fetchRepoTextFile(
+  owner: string,
+  repo: string,
+  path: string,
+  ref: string,
+  token: string,
+): Promise<string | null> {
+  const result = await githubJson<{
+    encoding?: string;
+    content?: string;
+  }>(
+    `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(ref)}`,
+    token,
+  );
+  if (!result.ok || !result.data?.content) return null;
+  if (result.data.encoding === 'base64') {
+    return Buffer.from(result.data.content.replace(/\n/g, ''), 'base64').toString(
+      'utf8',
+    );
+  }
+  return result.data.content;
 }

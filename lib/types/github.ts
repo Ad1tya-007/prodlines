@@ -30,6 +30,9 @@ export interface GitHubContributor {
   contributions: number;
   topFiles: string[];
   recentPRs: PullRequest[];
+  survivingRatio?: number | null;
+  locDelta?: number | null;
+  unresolved?: boolean;
 }
 
 export interface GitHubStatsTrend {
@@ -44,6 +47,13 @@ export interface GitHubStatsSnapshot {
   mergedPrsCount: number;
 }
 
+export interface ContributorSnapshotPoint {
+  createdAt: string;
+  login: string;
+  productionLOC: number;
+  percentShare: number;
+}
+
 export interface SyncCoverage {
   commitsFetched: number;
   commitsTruncated: boolean;
@@ -55,6 +65,7 @@ export interface SyncCoverage {
   pullRequestDetailsTruncated: boolean;
   treeFilesConsidered: number;
   treeFilesBlamed: number;
+  treeFilesReused: number;
   treeFilesTruncated: boolean;
   treeTruncated: boolean;
 }
@@ -99,7 +110,40 @@ export interface GitHubStats {
   snapshots?: GitHubStatsSnapshot[];
   ownershipSource?: 'current-tree' | 'commit-window';
   branch?: string;
+  commitSha?: string;
+  githubRepoId?: number;
   syncCoverage?: SyncCoverage;
+  contributorHistory?: ContributorSnapshotPoint[];
+  fileOwnership?: Array<{
+    path: string;
+    blobSha?: string;
+    linesByLogin: Record<string, number>;
+  }>;
+  ownershipTree?: unknown;
+  knowledgeRisk?: {
+    busFactor: number;
+    herfindahl: number;
+    soleOwnerDirectories: string[];
+  };
+  codeownersDrift?: {
+    present: boolean;
+    rules: number;
+    filesChecked: number;
+    mismatches: Array<{
+      path: string;
+      declared: string[];
+      actual: string[];
+      topOwner: string | null;
+      unmatched: boolean;
+    }>;
+    unowned: string[];
+  };
+  unresolvedAuthors?: string[];
+  syncJob?: {
+    id: string;
+    status: string;
+    progress: string | null;
+  } | null;
 }
 
 import type { LucideIcon } from 'lucide-react';

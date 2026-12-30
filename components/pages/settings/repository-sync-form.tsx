@@ -147,7 +147,8 @@ export function RepositorySyncForm() {
                       Auto-sync repositories
                     </FormLabel>
                     <FormDescription className="mt-1">
-                      Automatically sync when new commits are pushed
+                      Queue background syncs on the selected schedule. A cron
+                      job must call /api/cron/sync with CRON_SECRET.
                     </FormDescription>
                   </div>
                   <FormControl>

@@ -3,6 +3,8 @@ import type {
   GitHubStats,
   TeamRepoSummary,
 } from '@/lib/types/github';
+import { survivingRatio } from '@/lib/github/half-life';
+import { knowledgeRisk } from '@/lib/github/risk';
 
 export function mergeTeamStats(
   entries: Array<{
@@ -28,6 +30,10 @@ export function mergeTeamStats(
       existing.productionLOC += contributor.productionLOC;
       existing.commits += contributor.commits;
       existing.additions += contributor.additions;
+      existing.survivingRatio = survivingRatio(
+        existing.productionLOC,
+        existing.additions,
+      );
       existing.deletions += contributor.deletions;
       existing.filesTouchedCount += contributor.filesTouchedCount;
       existing.prsMerged += contributor.prsMerged;
@@ -88,6 +94,10 @@ export function mergeTeamStats(
         productionLOC > 0
           ? Math.round((contributor.productionLOC / productionLOC) * 1000) / 10
           : 0,
+      survivingRatio: survivingRatio(
+        contributor.productionLOC,
+        contributor.additions,
+      ),
     }))
     .sort((a, b) => b.productionLOC - a.productionLOC);
 
@@ -103,5 +113,11 @@ export function mergeTeamStats(
     contributors,
     ownershipSource: 'current-tree',
     teamRepos: entries.map((entry) => entry.summary),
+    knowledgeRisk: knowledgeRisk(
+      contributors.map((contributor) => ({
+        username: contributor.username,
+        productionLOC: contributor.productionLOC,
+      })),
+    ),
   };
 }

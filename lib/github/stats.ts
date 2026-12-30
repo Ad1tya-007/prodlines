@@ -17,10 +17,34 @@ import {
 import {
   aggregateTreeOwnership,
   blameFiles,
+  fetchRepoTextFile,
   fetchRepoTree,
+  planIncrementalBlame,
   selectBlameFiles,
   topFilePaths,
+  type CachedFileOwnership,
+  type FileOwnership,
 } from '@/lib/github/tree-ownership';
+import {
+  mergeLinesByIdentity,
+  parseMailmap,
+  resolveIdentity,
+  type ResolvedIdentity,
+} from '@/lib/github/identity';
+import { survivingRatio } from '@/lib/github/half-life';
+import {
+  codeownersDrift,
+  parseCodeowners,
+} from '@/lib/github/codeowners';
+import {
+  buildOwnershipTree,
+  flattenDirectories,
+} from '@/lib/github/ownership-tree';
+import { knowledgeRisk } from '@/lib/github/risk';
+
+export interface FetchGitHubStatsOptions {
+  cache?: CachedFileOwnership[];
+}
 
 interface ContributorAccumulator {
   commits: number;
@@ -97,6 +121,7 @@ export async function fetchGitHubStats(
   repo: string,
   branch: string = 'main',
   githubToken: string,
+  options: FetchGitHubStatsOptions = {},
 ): Promise<GitHubStats> {
   if (!githubToken) {
     throw new Error('GitHub token is required');
@@ -138,6 +163,7 @@ export async function fetchGitHubStats(
   }
 
   const repoData = (await repoResponse.json()) as {
+    id?: number;
     full_name?: string;
     description?: string | null;
     language?: string | null;
@@ -355,8 +381,14 @@ export async function fetchGitHubStats(
   let treeTotalLines = 0;
   let treeFilesConsidered = 0;
   let treeFilesBlamed = 0;
+  let treeFilesReused = 0;
   let treeFilesTruncated = false;
   let treeTruncated = false;
+  let blamedFiles: FileOwnership[] = [];
+  let unresolvedAuthors: string[] = [];
+  let codeownersSummary: GitHubStats['codeownersDrift'];
+  let ownershipTree: GitHubStats['ownershipTree'];
+  let riskSummary: GitHubStats['knowledgeRisk'];
 
   try {
     const tree = await fetchRepoTree(owner, repo, branchSha, githubToken);
@@ -364,18 +396,104 @@ export async function fetchGitHubStats(
     const selection = selectBlameFiles(tree.blobs);
     treeFilesConsidered = selection.considered;
     treeFilesTruncated = selection.truncated || tree.truncated;
-    const blamed = await blameFiles(
+    const plan = planIncrementalBlame(selection.selected, options.cache ?? []);
+    treeFilesReused = plan.reused.length;
+    const shaByPath = Object.fromEntries(
+      plan.stale
+        .filter((file) => file.sha)
+        .map((file) => [file.path, file.sha as string]),
+    );
+    const freshlyBlamed = await blameFiles(
       owner,
       repo,
       branchSha,
-      selection.selected.map((file) => file.path),
+      plan.stale.map((file) => file.path),
+      githubToken,
+      shaByPath,
+    );
+    treeFilesBlamed = freshlyBlamed.length;
+    blamedFiles = [...plan.reused, ...freshlyBlamed];
+
+    const mailmapText = await fetchRepoTextFile(
+      owner,
+      repo,
+      '.mailmap',
+      branchSha,
       githubToken,
     );
-    treeFilesBlamed = blamed.length;
-    const aggregated = aggregateTreeOwnership(blamed);
+    const mailmap = mailmapText ? parseMailmap(mailmapText) : [];
+    const identities = new Map<string, ResolvedIdentity>();
+    const unresolved = new Set<string>();
+    for (const file of blamedFiles) {
+      for (const range of file.ranges ?? []) {
+        const raw = range.login;
+        if (!raw || identities.has(raw)) continue;
+        const resolved = resolveIdentity(
+          { login: raw, name: range.name || raw, email: range.email || '' },
+          mailmap,
+        );
+        identities.set(raw, resolved);
+        if (resolved.unresolved && resolved.key) unresolved.add(resolved.key);
+      }
+      for (const login of Object.keys(file.linesByLogin)) {
+        if (identities.has(login)) continue;
+        const resolved = resolveIdentity(
+          { login, name: login, email: '' },
+          mailmap,
+        );
+        identities.set(login, resolved);
+        if (resolved.unresolved && resolved.key) unresolved.add(resolved.key);
+      }
+    }
+    blamedFiles = mergeLinesByIdentity(blamedFiles, identities).map(
+      (file, index) => ({
+        ...blamedFiles[index],
+        ...file,
+      }),
+    );
+    unresolvedAuthors = [...unresolved].sort();
+
+    const aggregated = aggregateTreeOwnership(blamedFiles);
     treeLinesByLogin = aggregated.linesByLogin;
     treeFilesByLogin = aggregated.filesByLogin;
     treeTotalLines = aggregated.totalLines;
+    const treeModel = buildOwnershipTree(blamedFiles);
+    ownershipTree = treeModel;
+    riskSummary = knowledgeRisk(
+      Object.entries(treeLinesByLogin).map(([username, productionLOC]) => ({
+        username,
+        productionLOC,
+      })),
+      flattenDirectories(treeModel),
+    );
+
+    const codeownersText =
+      (await fetchRepoTextFile(
+        owner,
+        repo,
+        '.github/CODEOWNERS',
+        branchSha,
+        githubToken,
+      )) ||
+      (await fetchRepoTextFile(
+        owner,
+        repo,
+        'CODEOWNERS',
+        branchSha,
+        githubToken,
+      )) ||
+      (await fetchRepoTextFile(
+        owner,
+        repo,
+        'docs/CODEOWNERS',
+        branchSha,
+        githubToken,
+      ));
+    codeownersSummary = codeownersDrift(
+      blamedFiles,
+      codeownersText ? parseCodeowners(codeownersText) : null,
+    );
+
     if (treeTotalLines > 0) {
       ownershipSource = 'current-tree';
       for (const login of Object.keys(treeLinesByLogin)) {
@@ -457,6 +575,11 @@ export async function fetchGitHubStats(
           treeFilesByLogin[username],
           rankTouchedFiles(stats.files),
         ),
+        survivingRatio:
+          ownershipSource === 'current-tree'
+            ? survivingRatio(productionLOC, stats.additions)
+            : null,
+        unresolved: unresolvedAuthors.includes(username),
       };
     })
     .filter((contributor) => contributor.productionLOC > 0 || contributor.commits > 0)
@@ -489,6 +612,7 @@ export async function fetchGitHubStats(
     pullRequestDetailsTruncated: mergedPRs.length > PR_DETAIL_LIMIT,
     treeFilesConsidered,
     treeFilesBlamed,
+    treeFilesReused,
     treeFilesTruncated,
     treeTruncated,
   };
@@ -500,8 +624,26 @@ export async function fetchGitHubStats(
     contributors,
     ownershipSource,
     branch,
+    commitSha: branchSha,
+    githubRepoId: repoData.id,
     syncCoverage,
     repository,
+    fileOwnership: blamedFiles.map((file) => ({
+      path: file.path,
+      blobSha: file.blobSha,
+      linesByLogin: file.linesByLogin,
+    })),
+    ownershipTree,
+    knowledgeRisk:
+      riskSummary ??
+      knowledgeRisk(
+        contributors.map((contributor) => ({
+          username: contributor.username,
+          productionLOC: contributor.productionLOC,
+        })),
+      ),
+    codeownersDrift: codeownersSummary,
+    unresolvedAuthors,
   };
 }
 

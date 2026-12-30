@@ -1,11 +1,14 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
-import { fetchGitHubStats } from '@/lib/github/stats'
-import { sendStatsSyncedEmail } from '@/lib/email'
-import { sendDiscordWebhook } from '@/lib/discord'
-import { sendSlackWebhook } from '@/lib/slack'
 import type { GitHubStats, GitHubStatsTrend } from '@/lib/types/github'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { verifyGitHubRepoAccess, canServeSharedSnapshot } from '@/lib/github/access'
+import {
+  applyContributorDeltas,
+  loadContributorHistory,
+  loadSharedSnapshot,
+} from '@/lib/github/persist'
+import { runRepoSync } from '@/lib/github/run-sync'
 
 async function getStatsWithTrends(
   supabase: SupabaseClient,
@@ -35,11 +38,22 @@ async function getStatsWithTrends(
       mergedPrsCount: snapshot.merged_prs_count,
     }))
 
+  const contributorHistory = await loadContributorHistory(
+    supabase,
+    userId,
+    owner,
+    repo,
+    branch,
+  )
+
+  const withHistory = applyContributorDeltas({
+    ...stats,
+    snapshots: history,
+    contributorHistory,
+  })
+
   if (!snapshots || snapshots.length < 2) {
-    return {
-      ...stats,
-      snapshots: history,
-    }
+    return withHistory
   }
 
   const [curr, prev] = snapshots
@@ -53,10 +67,9 @@ async function getStatsWithTrends(
   )
 
   return {
-    ...stats,
+    ...withHistory,
     productionLOCTrend: productionLOCTrend ?? undefined,
     activeContributorsTrend: activeContributorsTrend ?? undefined,
-    snapshots: history,
   }
 }
 
@@ -110,27 +123,6 @@ export async function GET(request: Request) {
       )
     }
 
-    const { data: cached, error } = await supabase
-      .from('github_stats')
-      .select('stats')
-      .eq('user_id', user.id)
-      .eq('owner', owner)
-      .eq('repo', repo)
-      .eq('branch', branch)
-      .single()
-
-    if (!sync && !error && cached?.stats) {
-      const statsWithTrends = await getStatsWithTrends(
-        supabase,
-        user.id,
-        owner,
-        repo,
-        branch,
-        cached.stats as GitHubStats
-      )
-      return NextResponse.json(statsWithTrends)
-    }
-
     const { data: { session } } = await supabase.auth.getSession()
     const providerToken = session?.provider_token
     const githubToken = providerToken || process.env.GITHUB_TOKEN
@@ -142,96 +134,60 @@ export async function GET(request: Request) {
       )
     }
 
-    const stats = await fetchGitHubStats(owner, repo, branch, githubToken)
+    const access = await verifyGitHubRepoAccess(owner, repo, githubToken)
+    if (!canServeSharedSnapshot(access)) {
+      return NextResponse.json(
+        { error: 'You do not have GitHub access to this repository.' },
+        { status: 403 },
+      )
+    }
 
-    const mergedPrsCount = stats.contributors.reduce(
-      (sum, c) => sum + c.recentMergedPrs,
-      0
-    )
+    if (!sync) {
+      const { data: cached } = await supabase
+        .from('github_stats')
+        .select('stats')
+        .eq('user_id', user.id)
+        .eq('owner', owner)
+        .eq('repo', repo)
+        .eq('branch', branch)
+        .maybeSingle()
 
-    await supabase.from('github_stats_snapshots').insert({
-      user_id: user.id,
-      owner,
-      repo,
-      branch,
-      production_loc: stats.productionLOC,
-      active_contributors: stats.activeContributors,
-      merged_prs_count: mergedPrsCount,
-    })
-
-    const { error: upsertError } = await supabase
-      .from('github_stats')
-      .upsert(
-        {
-          user_id: user.id,
+      if (cached?.stats) {
+        const statsWithTrends = await getStatsWithTrends(
+          supabase,
+          user.id,
           owner,
           repo,
           branch,
-          stats,
-          last_synced_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: 'user_id,owner,repo,branch',
-          ignoreDuplicates: false,
-        }
-      )
-
-    if (upsertError) {
-      console.error('Error saving github_stats:', upsertError)
-    } else {
-      await supabase
-        .from('repositories')
-        .update({ last_synced_at: new Date().toISOString() })
-        .eq('user_id', user.id)
-        .eq('owner', owner)
-        .eq('name', repo)
-
-      const fullName = `${owner}/${repo}`
-      const message = `Stats synced for ${fullName}`
-      await supabase.from('notifications').insert({
-        user_id: user.id,
-        type: 'github_stats_synced',
-        message,
-        metadata: { owner, repo, branch },
-        seen: false,
-      })
-
-      const { data: userSettings } = await supabase
-        .from('user_settings')
-        .select('email_notifications, slack_notifications, slack_webhook_url, discord_notifications, discord_webhook_url')
-        .eq('id', user.id)
-        .single()
-
-      if (userSettings?.slack_notifications && userSettings?.slack_webhook_url) {
-        await sendSlackWebhook(
-          userSettings.slack_webhook_url,
-          `📊 *Stats synced*\nYour GitHub stats have been synced for *${fullName}*.\nView your updated leaderboard in ProdLines.`
+          cached.stats as GitHubStats
         )
+        return NextResponse.json(statsWithTrends)
       }
 
-      if (userSettings?.email_notifications) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('email')
-          .eq('id', user.id)
-          .single()
-        const recipientEmail = user.email ?? profile?.email ?? null
-        if (recipientEmail) {
-          await sendStatsSyncedEmail(recipientEmail, fullName)
+      if (access.id) {
+        const shared = await loadSharedSnapshot(access.id, branch)
+        if (shared) {
+          const statsWithTrends = await getStatsWithTrends(
+            supabase,
+            user.id,
+            owner,
+            repo,
+            branch,
+            shared,
+          )
+          return NextResponse.json(statsWithTrends)
         }
-      }
-
-      if (
-        userSettings?.discord_notifications &&
-        userSettings?.discord_webhook_url
-      ) {
-        await sendDiscordWebhook(
-          userSettings.discord_webhook_url,
-          `📊 **Stats synced**\nYour GitHub stats have been synced for **${fullName}**.\nView your updated leaderboard in ProdLines.`
-        )
       }
     }
+
+    const stats = await runRepoSync({
+      supabase,
+      user,
+      owner,
+      repo,
+      branch,
+      githubToken,
+    })
 
     const statsWithTrends = await getStatsWithTrends(
       supabase,

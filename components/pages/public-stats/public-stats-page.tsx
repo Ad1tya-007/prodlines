@@ -29,6 +29,9 @@ import { OverviewLoadingState } from '../overview/overview-states';
 import { SnapshotTrendCharts } from '../overview/snapshot-trend-charts';
 import { RepoIdentity } from '@/components/repos/repo-identity';
 import { ContributorsTab } from '../leaderboard/contributors-tab';
+import { KnowledgeRiskCards } from '@/components/ownership/knowledge-risk-cards';
+import { DirectoryMap } from '@/components/ownership/directory-map';
+import { CodeownersDriftPanel } from '@/components/ownership/codeowners-drift';
 import { usePublicGitHubStats } from '@/lib/hooks/use-public-github-stats';
 import { toast } from 'sonner';
 import Navbar from '@/components/navbar';
@@ -402,7 +405,13 @@ export function PublicStatsPage() {
                         ))}
                   </div>
 
+                  <KnowledgeRiskCards stats={stats} />
+
                   <SnapshotTrendCharts snapshots={stats.snapshots} />
+
+                  <DirectoryMap stats={stats} />
+
+                  <CodeownersDriftPanel stats={stats} />
 
                   <div className="min-w-0 overflow-hidden">
                     <OverviewLeaderboard

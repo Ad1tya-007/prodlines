@@ -60,6 +60,10 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
     filteredContributors = [...filteredContributors].sort((a, b) =>
       a.username.localeCompare(b.username)
     );
+  } else if (sortBy === 'half-life') {
+    filteredContributors = [...filteredContributors].sort(
+      (a, b) => (b.survivingRatio ?? -1) - (a.survivingRatio ?? -1),
+    );
   }
 
   const showPodium = !search && (sortBy === 'loc' || sortBy === 'share');
@@ -89,6 +93,7 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
             <SelectItem value="share">% Share</SelectItem>
             <SelectItem value="contributions">Contributions</SelectItem>
             <SelectItem value="name">Name</SelectItem>
+            <SelectItem value="half-life">Half-life</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -169,6 +174,17 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
                       <Badge variant="secondary" className="font-mono">
                         {contributor.percentShare}%
                       </Badge>
+                      {contributor.survivingRatio != null && (
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          {contributor.survivingRatio}% kept
+                        </p>
+                      )}
+                      {contributor.locDelta != null && contributor.locDelta !== 0 && (
+                        <p className="text-[10px] text-muted-foreground">
+                          {contributor.locDelta > 0 ? '+' : ''}
+                          {contributor.locDelta} LOC
+                        </p>
+                      )}
                     </div>
                     <div className="col-span-2 flex items-center justify-end gap-1">
                       <span className="font-mono">
