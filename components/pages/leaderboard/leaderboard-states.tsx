@@ -14,10 +14,10 @@ export function LeaderboardEmptyState() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Leaderboard</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Leaderboard</h1>
         </div>
       </div>
-      <Card className="border-border/50 bg-card/50">
+      <Card>
         <CardContent className="p-8 text-center space-y-4">
           <p className="text-muted-foreground">
             No repository selected. Please connect a repository first.
@@ -33,7 +33,7 @@ export function LeaderboardLoadingState({ repoInfo }: { repoInfo: RepoInfo }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-2xl font-medium tracking-tight">
             {repoInfo.owner || 'Loading'}/{repoInfo.name || '...'}
           </h1>
           <p className="text-sm text-muted-foreground mt-2">
@@ -65,7 +65,7 @@ export function LeaderboardErrorState({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-2xl font-medium tracking-tight">
             {repoInfo.owner || 'Error'}/{repoInfo.name || ''}
           </h1>
         </div>

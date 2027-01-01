@@ -78,7 +78,7 @@ export function PrImpactPanel({
         ))
       )}
       {impact.data && (
-        <Card className="bg-card/50 border-border/50">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base">
               If #{selected} merges ({impact.data.author})

@@ -44,10 +44,10 @@ export function NotificationsDropdown() {
   return (
     <DropdownMenu open={open} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="hover-button relative">
-          <Bell className="h-5 w-5" />
+        <Button variant="ghost" size="icon" className="relative text-muted-foreground">
+          <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-brand rounded-full" />
           )}
         </Button>
       </DropdownMenuTrigger>

@@ -43,9 +43,9 @@ export function LoginForm({ redirectTo = '/app/overview' }: LoginFormProps) {
   }
 
   return (
-    <Card className="hover-card bg-card/50 border-border/50">
+    <Card className="hover-card">
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Welcome back</CardTitle>
+        <CardTitle className="font-serif text-2xl font-normal">Welcome back</CardTitle>
         <CardDescription>Sign in to your account to continue</CardDescription>
       </CardHeader>
       <CardContent>
@@ -63,7 +63,7 @@ export function LoginForm({ redirectTo = '/app/overview' }: LoginFormProps) {
 
           <Button
             type="submit"
-            className="w-full hover-button"
+            className="w-full rounded-full"
             disabled={loading}
             size="lg">
             {loading ? (

@@ -99,7 +99,7 @@ export function ManageRepositories() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Manage repositories</h2>
+      <h2 className="text-2xl font-medium tracking-tight">Manage repositories</h2>
       <p className="text-muted-foreground">
         Remove repositories you no longer want to track.
       </p>
@@ -110,7 +110,7 @@ export function ManageRepositories() {
           placeholder="Search repositories..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-9 bg-secondary/50 border-border/50"
+          className="pl-9 bg-card"
         />
       </div>
 
@@ -126,7 +126,7 @@ export function ManageRepositories() {
           {[...Array(3)].map((_, i) => (
             <div
               key={i}
-              className="flex items-center gap-3 p-4 rounded-xl border bg-card/50 border-border/50">
+              className="flex items-center gap-3 p-4 rounded-xl border">
               <Skeleton className="h-10 w-10 rounded-full" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-48" />
@@ -161,7 +161,7 @@ export function ManageRepositories() {
             filteredRepos.map((repo) => (
               <div
                 key={repo.id}
-                className="flex items-center justify-between p-4 rounded-xl border bg-card/50 border-border/50 hover:bg-secondary/50 transition-all duration-200 hover:rounded-none group">
+                className="flex items-center justify-between p-4 rounded-xl border hover:bg-secondary/50 transition-all duration-200 group">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <div className="flex-1 min-w-0">
                     <RepoIdentity
@@ -197,7 +197,7 @@ export function ManageRepositories() {
                     })
                   }
                   disabled={deletingRepoId === repo.id}
-                  className="hover-button bg-transparent text-destructive hover:text-destructive border-destructive/30 hover:border-destructive shrink-0">
+                  className="bg-transparent text-destructive hover:text-destructive border-destructive/30 hover:border-destructive shrink-0">
                   {deletingRepoId === repo.id ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />

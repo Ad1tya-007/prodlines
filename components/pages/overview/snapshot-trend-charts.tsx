@@ -46,7 +46,7 @@ export function SnapshotTrendCharts({ snapshots }: SnapshotTrendChartsProps) {
   const ready = hasTrendHistory(snapshots);
 
   return (
-    <Card className="hover-card bg-card/50 border-border/50">
+    <Card className="hover-card">
       <CardHeader>
         <CardTitle>Sync trends</CardTitle>
         <CardDescription>

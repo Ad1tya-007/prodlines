@@ -78,7 +78,7 @@ export function RepositorySyncForm() {
 
   if (isLoading) {
     return (
-      <Card className="hover-card bg-card/50 border-border/50">
+      <Card className="hover-card">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
@@ -101,7 +101,7 @@ export function RepositorySyncForm() {
 
   if (isError) {
     return (
-      <Card className="hover-card bg-card/50 border-border/50">
+      <Card className="hover-card">
         <CardHeader>
           <CardTitle>Repository Sync</CardTitle>
           <CardDescription>
@@ -120,7 +120,7 @@ export function RepositorySyncForm() {
   }
 
   return (
-    <Card className="hover-card bg-card/50 border-border/50">
+    <Card className="hover-card">
       <CardHeader>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
@@ -196,7 +196,6 @@ export function RepositorySyncForm() {
             <div className="pt-2 flex justify-end">
               <Button
                 type="submit"
-                className="hover-button"
                 disabled={updateMutation.isPending}>
                 {updateMutation.isPending ? 'Saving…' : 'Save preferences'}
               </Button>

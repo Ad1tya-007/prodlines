@@ -7,7 +7,7 @@ import { GitBranch, Plus } from 'lucide-react';
 
 export function OverviewEmptyState() {
   return (
-    <Card className="hover-card bg-card/50 border-border/50">
+    <Card className="hover-card">
       <CardContent className="flex flex-col items-center justify-center py-16">
         <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center mb-4">
           <GitBranch className="h-8 w-8 text-muted-foreground" />
@@ -16,7 +16,7 @@ export function OverviewEmptyState() {
         <p className="text-muted-foreground text-sm text-center max-w-sm mb-6">
           Connect a GitHub repository to see your production code leaderboard.
         </p>
-        <Button className="hover-button" asChild>
+        <Button asChild>
           <Link href="/app/repos">
             <Plus className="h-4 w-4 mr-2" />
             Connect a repo

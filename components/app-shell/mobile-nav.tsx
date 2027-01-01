@@ -19,20 +19,20 @@ export function MobileNav() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden hover-button">
+        <Button variant="ghost" size="icon" className="md:hidden text-muted-foreground">
           <Menu className="h-5 w-5" />
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-64 bg-sidebar p-0">
-        <div className="flex items-center h-16 border-b border-sidebar-border px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-foreground rounded-lg flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-background" />
+        <div className="flex items-center h-14 px-4">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-foreground flex items-center justify-center">
+              <BarChart3 className="w-4 h-4 text-background" />
             </div>
-            <SheetTitle>ProdLines</SheetTitle>
+            <SheetTitle className="text-sm font-medium">ProdLines</SheetTitle>
           </Link>
         </div>
-        <nav className="py-4 px-3 space-y-1">
+        <nav className="py-3 px-2 space-y-0.5">
           {navItems.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(item.href + '/');
@@ -42,13 +42,13 @@ export function MobileNav() {
                 key={item.id}
                 href={item.href}
                 className={cn(
-                  'flex items-center gap-3 px-3 h-10 rounded-xl transition-all duration-200 hover:rounded-none',
+                  'flex items-center gap-2.5 px-2.5 h-9 rounded-lg transition-colors',
                   isActive
                     ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                     : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                 )}>
-                <ItemIcon className="h-5 w-5" />
-                <span className="text-sm font-medium">{item.label}</span>
+                <ItemIcon className="h-4 w-4" />
+                <span className="text-sm">{item.label}</span>
               </Link>
             );
           })}

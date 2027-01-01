@@ -74,7 +74,7 @@ export function TopThreePodium({ contributors, onSelect }: TopThreePodiumProps) 
         );
 
         const className = cn(
-          'flex flex-col items-center gap-3 rounded-2xl border border-border/50 bg-secondary/30 p-4 transition-all duration-200 hover:rounded-none',
+          'flex flex-col items-center gap-3 rounded-2xl border border-border/50 bg-secondary/30 p-4 transition-all duration-200 ',
           rank === 1 && 'sm:-mt-2 sm:pb-6 bg-secondary/50',
         );
 

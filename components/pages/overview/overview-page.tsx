@@ -148,7 +148,7 @@ export function OverviewPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Overview</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Overview</h1>
           <p className="text-muted-foreground">
             Production code ownership for {repoOwner}/{repoName}
             {stats?.branch ? ` on ${stats.branch}` : ''}
@@ -170,7 +170,7 @@ export function OverviewPage({
           <Button
             variant="outline"
             size="sm"
-            className="hover-button hidden sm:flex bg-transparent"
+            className="hidden sm:flex bg-transparent"
             onClick={handleSync}
             disabled={!onSync || buttonLoading}>
             <RefreshCw
@@ -207,7 +207,7 @@ export function OverviewPage({
               {teamRepos.map((repo) => (
                 <div
                   key={repo.fullName}
-                  className="flex items-center justify-between rounded-xl border border-border/50 bg-card/50 px-4 py-3">
+                  className="flex items-center justify-between rounded-xl border px-4 py-3">
                   <div>
                     <p className="font-medium">{repo.fullName}</p>
                     <p className="text-xs text-muted-foreground">

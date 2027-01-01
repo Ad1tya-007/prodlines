@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { BarChart3, Mail, AlertCircle, CheckCircle, ArrowLeft } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState("")
@@ -38,18 +39,21 @@ export default function ResetPasswordPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle />
+        </div>
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
-            <Link href="/" className="inline-flex items-center gap-2 group mb-8">
-              <div className="w-10 h-10 bg-foreground rounded-lg flex items-center justify-center group-hover:rounded-none transition-all duration-200">
-                <BarChart3 className="w-6 h-6 text-background" />
+            <Link href="/" className="inline-flex items-center gap-2.5 mb-8">
+              <div className="w-8 h-8 bg-foreground rounded-lg flex items-center justify-center">
+                <BarChart3 className="w-4 h-4 text-background" />
               </div>
-              <span className="text-xl font-semibold">ProdLines</span>
+              <span className="text-base font-medium">ProdLines</span>
             </Link>
           </div>
 
-          <Card className="border-border/50">
+          <Card>
             <CardHeader className="space-y-1">
               <div className="w-12 h-12 rounded-xl bg-green-500/20 border border-green-500/30 mx-auto flex items-center justify-center mb-4">
                 <CheckCircle className="h-6 w-6 text-green-500" />
@@ -65,7 +69,7 @@ export default function ResetPasswordPage() {
               </p>
               <Button
                 variant="outline"
-                className="w-full hover-button"
+                className="w-full"
                 asChild
               >
                 <Link href="/auth/login">
@@ -81,21 +85,24 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md space-y-8">
         {/* Logo */}
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2 group mb-8">
-            <div className="w-10 h-10 bg-foreground rounded-lg flex items-center justify-center group-hover:rounded-none transition-all duration-200">
-              <BarChart3 className="w-6 h-6 text-background" />
+          <Link href="/" className="inline-flex items-center gap-2.5 mb-8">
+            <div className="w-8 h-8 bg-foreground rounded-lg flex items-center justify-center">
+              <BarChart3 className="w-4 h-4 text-background" />
             </div>
-            <span className="text-xl font-semibold">ProdLines</span>
+            <span className="text-base font-medium">ProdLines</span>
           </Link>
         </div>
 
-        <Card className="border-border/50">
+        <Card>
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl">Reset password</CardTitle>
+            <CardTitle className="font-serif text-2xl font-normal">Reset password</CardTitle>
             <CardDescription>
               Enter your email address and we'll send you a reset link
             </CardDescription>
@@ -124,7 +131,7 @@ export default function ResetPasswordPage() {
               </div>
               <Button
                 type="submit"
-                className="w-full hover-button"
+                className="w-full"
                 disabled={loading}
               >
                 <Mail className="mr-2 h-4 w-4" />
@@ -134,7 +141,7 @@ export default function ResetPasswordPage() {
 
             <Button
               variant="ghost"
-              className="w-full hover-button"
+              className="w-full"
               asChild
             >
               <Link href="/auth/login">

@@ -9,7 +9,7 @@ export function SettingsPage() {
     <div className="space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Settings</h1>
         <p className="text-muted-foreground">
           Manage your account preferences and settings
         </p>
