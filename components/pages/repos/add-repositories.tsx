@@ -79,7 +79,7 @@ export function AddRepositories() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Add repositories</h2>
+      <h2 className="text-2xl font-medium tracking-tight">Add repositories</h2>
       <p className="text-muted-foreground">
         Choose which repositories to track for production code ownership.
       </p>
@@ -90,7 +90,7 @@ export function AddRepositories() {
           placeholder="Search repositories..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-9 bg-secondary/50 border-border/50"
+          className="pl-9 bg-card"
         />
       </div>
 
@@ -113,7 +113,7 @@ export function AddRepositories() {
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="flex items-center gap-3 p-4 rounded-xl border bg-card/50 border-border/50">
+              className="flex items-center gap-3 p-4 rounded-xl border">
               <Skeleton className="h-4 w-4 rounded" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-48" />
@@ -139,10 +139,10 @@ export function AddRepositories() {
                 key={repo.id}
                 onClick={() => toggleRepo(repo.fullName)}
                 className={cn(
-                  'flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all duration-200 hover:rounded-none group',
+                  'flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-colors group',
                   selectedRepos.includes(repo.fullName)
                     ? 'bg-secondary border-foreground/20'
-                    : 'bg-card/50 border-border/50 hover:bg-secondary/50'
+                    : 'bg-card hover:bg-accent'
                 )}>
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <Checkbox
@@ -207,8 +207,7 @@ export function AddRepositories() {
           </div>
           <Button
             onClick={handleSave}
-            disabled={selectedRepos.length === 0 || saveReposMutation.isPending}
-            className="hover-button">
+            disabled={selectedRepos.length === 0 || saveReposMutation.isPending}>
             {saveReposMutation.isPending ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />

@@ -81,7 +81,7 @@ export function EventsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Events</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Events</h1>
         <p className="text-muted-foreground mt-1">
           View all your activity and notifications
         </p>
@@ -94,7 +94,7 @@ export function EventsPage() {
             placeholder="Filter by repository..."
             value={repoFilterInput}
             onChange={(e) => setRepoFilterInput(e.target.value)}
-            className="pl-9 bg-secondary/50 border-border/50"
+            className="pl-9 bg-card"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -120,7 +120,7 @@ export function EventsPage() {
         </div>
       </div>
 
-      <Card className="hover-card bg-card/50 border-border/50 overflow-hidden">
+      <Card className="hover-card overflow-hidden">
         <CardContent className="p-0">
           <Table className="table-fixed">
             <TableHeader>
@@ -196,7 +196,6 @@ export function EventsPage() {
             <Button
               variant="outline"
               size="sm"
-              className="hover-button"
               onClick={() => goToPage(safePage - 1)}
               disabled={safePage <= 1}>
               <ChevronLeft className="h-4 w-4 mr-1" />
@@ -208,7 +207,6 @@ export function EventsPage() {
             <Button
               variant="outline"
               size="sm"
-              className="hover-button"
               onClick={() => goToPage(safePage + 1)}
               disabled={safePage >= totalPages}>
               Next

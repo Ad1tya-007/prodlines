@@ -39,7 +39,7 @@ export function DangerZone() {
   }
 
   return (
-    <Card className="hover-card bg-card/50 border-destructive/30">
+    <Card className="hover-card bg-card border-destructive/30">
       <CardHeader>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-destructive/20 flex items-center justify-center">
@@ -65,7 +65,7 @@ export function DangerZone() {
             <AlertDialogTrigger asChild>
               <Button
                 variant="outline"
-                className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive hover-button bg-transparent">
+                className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive bg-transparent">
                 <Trash2 className="h-4 w-4 mr-2" />
                 Delete Account
               </Button>
@@ -87,12 +87,11 @@ export function DangerZone() {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel
-                  className="hover-button"
                   disabled={deleteMutation.isPending}>
                   Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90 hover-button"
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   onClick={(e) => {
                     e.preventDefault();
                     handleDelete();

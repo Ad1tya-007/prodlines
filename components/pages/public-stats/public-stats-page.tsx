@@ -222,7 +222,7 @@ export function PublicStatsPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         <div className="space-y-4 sm:space-y-6">
           <div className="space-y-1 sm:space-y-2">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal leading-tight">
               Public Repository Stats
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
@@ -231,20 +231,20 @@ export function PublicStatsPage() {
           </div>
 
           {/* Search Input */}
-          <div className="mx-auto w-full min-w-0">
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-2 w-full">
+          <div className="mx-auto w-full min-w-0 max-w-2xl">
+            <div className="search-composer flex flex-col sm:flex-row gap-2 w-full">
               <Input
                 type="text"
                 placeholder="GitHub URL or owner/repo"
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
                 onKeyPress={handleKeyPress}
-                className="flex-1 min-w-0 w-full sm:w-auto"
+                className="flex-1 min-w-0 w-full sm:w-auto border-0 bg-transparent shadow-none focus-visible:ring-0 h-11"
               />
               <Button
                 onClick={handleSearch}
                 disabled={!repoUrl.trim() || isLoading}
-                className="w-full sm:w-auto shrink-0 px-6 min-h-10 sm:min-h-9">
+                className="w-full sm:w-auto shrink-0 px-5 min-h-10 sm:min-h-9 rounded-full">
                 <Search className="h-4 w-4 mr-2 shrink-0" />
                 Search
               </Button>
@@ -293,7 +293,7 @@ export function PublicStatsPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
-                    <h1 className="text-xl sm:text-2xl font-bold truncate min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-medium truncate min-w-0">
                       {repoParams.owner}/{repoParams.repo}
                     </h1>
                     <Select
@@ -301,7 +301,7 @@ export function PublicStatsPage() {
                       onValueChange={(branch) =>
                         setRepoParams({ ...repoParams, branch })
                       }>
-                      <SelectTrigger className="h-8 w-56 hover-button bg-secondary/50">
+                      <SelectTrigger className="h-8 w-56">
                         <GitBranch className="h-3 w-3 mr-1" />
                         <SelectValue placeholder="Branch" />
                       </SelectTrigger>
@@ -354,7 +354,7 @@ export function PublicStatsPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="hover-button bg-transparent w-full sm:w-auto shrink-0 min-h-10 sm:min-h-9"
+                  className="bg-transparent w-full sm:w-auto shrink-0 min-h-10 sm:min-h-9"
                   onClick={handleResync}
                   disabled={isLoading || isFetching}>
                   <RefreshCw

@@ -80,11 +80,11 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
             placeholder="Search contributors..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 bg-secondary/50 border-border/50"
+            className="pl-9 bg-card"
           />
         </div>
         <Select value={sortBy} onValueChange={setSortBy}>
-          <SelectTrigger className="w-full sm:w-48 hover-button bg-secondary/50">
+          <SelectTrigger className="w-full sm:w-48 bg-secondary/50">
             <ArrowUpDown className="h-4 w-4 mr-2" />
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
@@ -98,7 +98,7 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
         </Select>
       </div>
 
-      <Card className="hover-card bg-card/50 border-border/50">
+      <Card className="hover-card">
         <CardContent className="p-0">
           {showPodium && (
             <TopThreePodium
@@ -141,7 +141,7 @@ export function ContributorsTab({ contributors }: ContributorsTabProps) {
                     <div className="col-span-4 flex items-center gap-3">
                       <Avatar
                         className={cn(
-                          'h-9 w-9 transition-all duration-200 group-hover:rounded-none',
+                          'h-9 w-9 transition-all duration-200 ',
                           isTopThree &&
                             'ring-2 ring-offset-2 ring-offset-background',
                           rank === 1 && 'ring-amber-500',

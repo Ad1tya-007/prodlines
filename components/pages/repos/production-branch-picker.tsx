@@ -55,7 +55,7 @@ export function ProductionBranchPicker({ repo }: ProductionBranchPickerProps) {
           );
         }
       }}>
-      <SelectTrigger className="h-8 w-36 hover-button bg-secondary/50">
+      <SelectTrigger className="h-8 w-36 bg-secondary/50">
         <SelectValue placeholder="Branch" />
       </SelectTrigger>
       <SelectContent>

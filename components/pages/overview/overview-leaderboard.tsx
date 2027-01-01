@@ -42,7 +42,7 @@ function LeaderboardRow({
           window.location.href = leaderboardHref;
         }
       }}
-      className="px-4 py-3 hover:bg-secondary/50 transition-all duration-200 group rounded-xl hover:rounded-none">
+      className="px-4 py-3 hover:bg-secondary/50 transition-all duration-200 group rounded-xl">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4 min-w-0">
           <span
@@ -64,7 +64,7 @@ function LeaderboardRow({
               rank === 3 && 'ring-amber-700',
             )}>
             <AvatarImage src={contributor.avatarUrl} alt={contributor.username} />
-            <AvatarFallback className="bg-secondary text-foreground text-sm group-hover:rounded-none transition-all duration-200">
+            <AvatarFallback className="bg-secondary text-foreground text-sm">
               {contributor.username.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -141,7 +141,7 @@ export function OverviewLeaderboard({
 
   return (
     <Card
-      className="lg:col-span-2 hover-card bg-card/50 border-border/50 opacity-0 animate-fade-in animate-delay-200"
+      className="lg:col-span-2 hover-card opacity-0 animate-fade-in animate-delay-200"
       style={{ animationFillMode: 'forwards' }}>
       <CardHeader className="border-b border-border/50">
         <div className="flex items-center justify-between">
@@ -152,7 +152,7 @@ export function OverviewLeaderboard({
           <Button
             variant="outline"
             size="sm"
-            className="hover-button bg-transparent"
+            className="bg-transparent"
             asChild>
             {leaderboardHref === '/app/leaderboard' && (
               <Link href={leaderboardHref}>

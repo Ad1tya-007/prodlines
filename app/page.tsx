@@ -17,7 +17,6 @@ import {
   BarChart3,
   Bell,
   LayoutDashboard,
-  ChevronRight,
   Github,
   BookOpen,
   Zap,
@@ -74,48 +73,41 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      {/* Hero */}
-      <section className="py-24 sm:py-32 animate-fade-in">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-balance">
+      <section className="py-20 sm:py-28 animate-fade-in">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <div className="text-center">
+            <h1 className="font-serif text-[2rem] sm:text-5xl font-normal tracking-tight text-balance leading-[1.15]">
               Leaderboard for code that actually ships.
             </h1>
-            <p className="mt-6 text-lg sm:text-xl text-muted-foreground text-pretty max-w-2xl mx-auto">
+            <p className="mt-5 text-base sm:text-lg text-muted-foreground text-pretty max-w-xl mx-auto leading-relaxed">
               Connect a repo and see who owns the most lines currently in
               production. Only merged code counts.
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button
-                size="lg"
-                className="hover-button group w-full sm:w-auto"
-                asChild>
-                <Link href="/login">
-                  <Github className="w-5 h-5 mr-2" />
-                  Get Started with GitHub
-                  <ChevronRight className="w-5 h-5 ml-1 icon-hover" />
-                </Link>
-              </Button>
+            <div className="mt-10 search-composer max-w-xl mx-auto">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 px-2 py-1">
+                <p className="flex-1 text-left text-sm text-muted-foreground px-2 py-2">
+                  Connect a GitHub repository to see production ownership
+                </p>
+                <Button className="rounded-full shrink-0" asChild>
+                  <Link href="/login">
+                    <Github className="w-4 h-4 mr-1.5" />
+                    Get Started
+                  </Link>
+                </Button>
+              </div>
             </div>
 
-            {/* Trust badges */}
-            <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-              <Badge
-                variant="secondary"
-                className="px-4 py-2 text-sm hover-card">
-                <Shield className="w-4 h-4 mr-2" />
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+              <Badge variant="outline" className="px-3 py-1 text-xs">
+                <Shield className="w-3.5 h-3.5 mr-1.5" />
                 SOC2-ready
               </Badge>
-              <Badge
-                variant="secondary"
-                className="px-4 py-2 text-sm hover-card">
-                <GitBranch className="w-4 h-4 mr-2" />
+              <Badge variant="outline" className="px-3 py-1 text-xs">
+                <GitBranch className="w-3.5 h-3.5 mr-1.5" />
                 Read-only access
               </Badge>
-              <Badge
-                variant="secondary"
-                className="px-4 py-2 text-sm hover-card">
-                <Shield className="w-4 h-4 mr-2" />
+              <Badge variant="outline" className="px-3 py-1 text-xs">
+                <Shield className="w-3.5 h-3.5 mr-1.5" />
                 No tokens stored
               </Badge>
             </div>
@@ -123,33 +115,32 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Features Grid */}
-      <section id="features" className="py-24 border-t border-border/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 animate-fade-in">
-            <h2 className="text-3xl font-bold">Built for engineering teams</h2>
-            <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
+      <section id="features" className="py-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-12 animate-fade-in">
+            <h2 className="font-serif text-3xl font-normal">Built for engineering teams</h2>
+            <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
               Everything you need to understand code ownership and contribution
               patterns.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {features.map((feature, index) => (
               <Card
                 key={feature.title}
-                className="hover-card group opacity-0 animate-fade-in bg-card/50 border-border/50"
+                className="hover-card group opacity-0 animate-fade-in"
                 style={{
-                  animationDelay: `${(index + 1) * 100}ms`,
+                  animationDelay: `${(index + 1) * 80}ms`,
                   animationFillMode: 'forwards',
                 }}>
                 <CardHeader>
-                  <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center mb-3 group-hover:rounded-none transition-all duration-200">
-                    <feature.icon className="w-5 h-5 text-foreground icon-hover" />
+                  <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center mb-3">
+                    <feature.icon className="w-4 h-4 text-muted-foreground" />
                   </div>
-                  <CardTitle className="text-lg">{feature.title}</CardTitle>
+                  <CardTitle className="text-base">{feature.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <CardDescription className="text-muted-foreground">
+                  <CardDescription className="text-muted-foreground leading-relaxed">
                     {feature.description}
                   </CardDescription>
                 </CardContent>
@@ -159,19 +150,18 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Demo Preview */}
-      <section className="py-24 border-t border-border/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12 animate-fade-in">
-            <h2 className="text-3xl font-bold">See your team in action</h2>
-            <p className="mt-4 text-muted-foreground">
+      <section className="py-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10 animate-fade-in">
+            <h2 className="font-serif text-3xl font-normal">See your team in action</h2>
+            <p className="mt-3 text-muted-foreground">
               Real-time leaderboard showing production code ownership.
             </p>
           </div>
           <Card
-            className="hover-card max-w-2xl mx-auto opacity-0 animate-fade-in animate-delay-200 bg-card/80 border-border/50"
+            className="hover-card max-w-2xl mx-auto opacity-0 animate-fade-in animate-delay-200"
             style={{ animationFillMode: 'forwards' }}>
-            <CardHeader className="border-b border-border/50">
+            <CardHeader className="border-b border-border">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <GitBranch className="w-4 h-4 text-muted-foreground" />
@@ -188,24 +178,23 @@ export default function LandingPage() {
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-border/50">
-                {mockLeaderboard.map((item, index) => (
+              <div className="divide-y divide-border">
+                {mockLeaderboard.map((item) => (
                   <div
                     key={item.rank}
-                    className="flex items-center justify-between px-6 py-4 hover:bg-secondary/50 transition-colors group">
-                    <div className="flex items-center gap-4">
-                      <span
-                        className={`text-lg font-bold ${index === 0 ? 'text-amber-500' : index === 1 ? 'text-zinc-400' : index === 2 ? 'text-amber-700' : 'text-muted-foreground'}`}>
-                        #{item.rank}
+                    className="flex items-center justify-between px-5 py-3.5 hover:bg-accent transition-colors">
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-muted-foreground w-6">
+                        {item.rank}
                       </span>
-                      <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-sm font-medium group-hover:rounded-none transition-all duration-200">
+                      <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
                         {item.name[0].toUpperCase()}
                       </div>
-                      <span className="font-medium">{item.name}</span>
+                      <span className="text-sm font-medium">{item.name}</span>
                     </div>
                     <div className="flex items-center gap-6 text-sm">
-                      <span className="font-mono">{item.loc} LOC</span>
-                      <span className="text-muted-foreground w-16 text-right">
+                      <span className="font-mono text-muted-foreground">{item.loc} LOC</span>
+                      <span className="text-muted-foreground w-14 text-right">
                         {item.share}
                       </span>
                     </div>
@@ -217,68 +206,67 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Docs */}
       <section
         id="docs"
-        className="py-24 border-t border-border/50 scroll-mt-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 animate-fade-in">
-            <h2 className="text-3xl font-bold">Documentation</h2>
-            <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
+        className="py-20 scroll-mt-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-12 animate-fade-in">
+            <h2 className="font-serif text-3xl font-normal">Documentation</h2>
+            <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
               Everything you need to integrate ProdLines and understand how it
               works.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Card
-              className="hover-card group opacity-0 animate-fade-in bg-card/50 border-border/50"
+              className="hover-card group opacity-0 animate-fade-in"
               style={{ animationFillMode: 'forwards' }}>
               <CardHeader>
-                <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center mb-3 group-hover:rounded-none transition-all duration-200">
-                  <Zap className="w-5 h-5 text-foreground icon-hover" />
+                <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center mb-3">
+                  <Zap className="w-4 h-4 text-muted-foreground" />
                 </div>
-                <CardTitle className="text-lg">Quick start</CardTitle>
+                <CardTitle className="text-base">Quick start</CardTitle>
               </CardHeader>
               <CardContent>
-                <CardDescription className="text-muted-foreground">
+                <CardDescription className="text-muted-foreground leading-relaxed">
                   Connect your repo in under a minute. OAuth with GitHub, pick a
                   branch, and view your leaderboard.
                 </CardDescription>
               </CardContent>
             </Card>
             <Card
-              className="hover-card group opacity-0 animate-fade-in bg-card/50 border-border/50"
+              className="hover-card group opacity-0 animate-fade-in"
               style={{
-                animationDelay: '100ms',
+                animationDelay: '80ms',
                 animationFillMode: 'forwards',
               }}>
               <CardHeader>
-                <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center mb-3 group-hover:rounded-none transition-all duration-200">
-                  <BookOpen className="w-5 h-5 text-foreground icon-hover" />
+                <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center mb-3">
+                  <BookOpen className="w-4 h-4 text-muted-foreground" />
                 </div>
-                <CardTitle className="text-lg">API reference</CardTitle>
+                <CardTitle className="text-base">API reference</CardTitle>
               </CardHeader>
               <CardContent>
-                <CardDescription className="text-muted-foreground">
+                <CardDescription className="text-muted-foreground leading-relaxed">
                   Programmatic access to ownership data. REST endpoints for
                   stats, sync status, and webhook configuration.
                 </CardDescription>
               </CardContent>
             </Card>
             <Card
-              className="hover-card group opacity-0 animate-fade-in bg-card/50 border-border/50 sm:col-span-2 lg:col-span-1"
+              className="hover-card group opacity-0 animate-fade-in sm:col-span-2 lg:col-span-1"
               style={{
-                animationDelay: '200ms',
+                animationDelay: '140ms',
                 animationFillMode: 'forwards',
               }}>
               <CardHeader>
-                <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center mb-3 group-hover:rounded-none transition-all duration-200">
-                  <Code className="w-5 h-5 text-foreground icon-hover" />
+                <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center mb-3">
+                  <Code className="w-4 h-4 text-muted-foreground" />
                 </div>
-                <CardTitle className="text-lg">Integration guide</CardTitle>
+                <CardTitle className="text-base">Integration guide</CardTitle>
               </CardHeader>
               <CardContent>
-                <CardDescription className="text-muted-foreground">
+                <CardDescription className="text-muted-foreground leading-relaxed">
                   Discord and Slack webhooks, email alerts, CI checks. Learn how
                   to embed ProdLines into your workflow.
                 </CardDescription>
@@ -288,39 +276,34 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 border-t border-border/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Card className="bg-secondary/30 border-border/50 hover-card">
-            <CardContent className="py-16 text-center">
-              <h2 className="text-3xl font-bold">
-                Ready to see your leaderboard?
-              </h2>
-              <p className="mt-4 text-muted-foreground max-w-md mx-auto">
-                Connect your GitHub repos in seconds. Free for public
-                repositories.
-              </p>
-              <Button size="lg" className="mt-8 hover-button group" asChild>
-                <Link href="/login">
-                  <Github className="w-5 h-5 mr-2" />
-                  Get Started
-                  <ChevronRight className="w-5 h-5 ml-1 icon-hover" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+      <section className="py-20">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <div className="text-center py-8">
+            <h2 className="font-serif text-3xl font-normal">
+              Ready to see your leaderboard?
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-md mx-auto">
+              Connect your GitHub repos in seconds. Free for public
+              repositories.
+            </p>
+            <Button size="lg" className="mt-8 rounded-full" asChild>
+              <Link href="/login">
+                <Github className="w-4 h-4 mr-1.5" />
+                Get Started
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border/50 py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between">
+      <footer className="py-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-foreground rounded flex items-center justify-center">
-                <BarChart3 className="w-4 h-4 text-background" />
+              <div className="w-6 h-6 rounded-md bg-foreground flex items-center justify-center">
+                <BarChart3 className="w-3.5 h-3.5 text-background" />
               </div>
-              <span className="font-medium">ProdLines</span>
+              <span className="text-sm font-medium">ProdLines</span>
             </div>
 
             <p className="text-sm text-muted-foreground">

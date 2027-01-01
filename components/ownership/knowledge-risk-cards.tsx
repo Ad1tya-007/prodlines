@@ -9,34 +9,34 @@ export function KnowledgeRiskCards({ stats }: { stats: GitHubStats }) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <Card className="bg-card/50 border-border/50">
+      <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">Bus factor</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-2xl font-bold">{risk.busFactor}</p>
+          <p className="text-2xl font-medium tracking-tight">{risk.busFactor}</p>
           <p className="text-xs text-muted-foreground">
             People who cover 50% of production lines
           </p>
         </CardContent>
       </Card>
-      <Card className="bg-card/50 border-border/50">
+      <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">Concentration</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-2xl font-bold">{risk.herfindahl.toFixed(3)}</p>
+          <p className="text-2xl font-medium tracking-tight">{risk.herfindahl.toFixed(3)}</p>
           <p className="text-xs text-muted-foreground">
             Herfindahl index (higher means more concentrated)
           </p>
         </CardContent>
       </Card>
-      <Card className="bg-card/50 border-border/50">
+      <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">Sole-owner folders</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-2xl font-bold">{risk.soleOwnerDirectories.length}</p>
+          <p className="text-2xl font-medium tracking-tight">{risk.soleOwnerDirectories.length}</p>
           <p className="text-xs text-muted-foreground truncate">
             {risk.soleOwnerDirectories.slice(0, 3).join(', ') || 'None in blamed tree'}
           </p>

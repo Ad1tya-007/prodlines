@@ -23,10 +23,7 @@ import {
   GitBranch,
   Loader2,
   LogOut,
-  User,
   Settings,
-  Sun,
-  Moon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSavedRepositories } from '@/lib/hooks/use-repositories';
@@ -36,10 +33,10 @@ import {
   setOverviewScope,
   clearSelectedRepository,
 } from '@/lib/store/repositorySlice';
-import { useTheme } from 'next-themes';
 import { useAuth } from '@/lib/providers/auth-provider';
 import { MobileNav } from './mobile-nav';
 import { NotificationsDropdown } from './notifications-dropdown';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 interface TopBarProps {
   sidebarCollapsed: boolean;
@@ -49,9 +46,7 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
   const { user } = useAuth();
 
   const [loggingOut, setLoggingOut] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const dispatch = useAppDispatch();
-  const { setTheme } = useTheme();
 
   const selectedRepository = useAppSelector(
     (state) => state.repository.selectedRepository,
@@ -61,10 +56,6 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
   );
   const { data: repositories = [], isLoading: reposLoading } =
     useSavedRepositories();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (repositories.length > 0 && !selectedRepository) {
@@ -122,15 +113,15 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
   return (
     <header
       className={cn(
-        'fixed top-0 right-0 z-30 h-16 bg-background/80 backdrop-blur-sm border-b border-border transition-all duration-200',
-        sidebarCollapsed ? 'left-0 md:left-16' : 'left-0 md:left-56',
+        'fixed top-0 right-0 z-30 h-14 bg-background/90 backdrop-blur-md border-b border-border transition-all duration-200',
+        sidebarCollapsed ? 'left-0 md:left-16' : 'left-0 md:left-60',
       )}>
-      <div className="flex items-center justify-between h-full px-4 md:px-6">
+      <div className="flex items-center justify-between h-full px-3 md:px-6">
         <div className="flex items-center gap-4">
           <MobileNav />
 
           {reposLoading ? (
-            <div className="w-48 md:w-56 h-10 bg-secondary/50 border border-border/50 rounded-md animate-pulse" />
+            <div className="w-48 md:w-56 h-9 bg-muted border border-border rounded-2xl animate-pulse" />
           ) : repositories.length > 0 ? (
             <Select
               value={
@@ -139,7 +130,7 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
                   : selectedRepository?.full_name || ''
               }
               onValueChange={handleRepoChange}>
-              <SelectTrigger className="w-64 hover-button bg-secondary/50 border-border/50">
+              <SelectTrigger className="w-64 bg-card">
                 <SelectValue placeholder="Select repository" />
               </SelectTrigger>
               <SelectContent>
@@ -166,7 +157,7 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
               variant="outline"
               size="sm"
               asChild
-              className="hover-button bg-transparent">
+              className="bg-transparent">
               <Link href="/app/repos">
                 <GitBranch className="h-4 w-4 mr-2" />
                 Connect Repository
@@ -180,34 +171,13 @@ export function TopBar({ sidebarCollapsed }: TopBarProps) {
             <NotificationsDropdown />
           </div>
 
-          {mounted && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                  <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-                  <span className="sr-only">Toggle theme</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setTheme('light')}>
-                  Light
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme('dark')}>
-                  Dark
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme('system')}>
-                  System
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+          <ThemeToggle />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                className="hover-button p-0"
+                className="p-0"
                 disabled={loggingOut}>
                 <Avatar className="h-8 w-8">
                   {user?.user_metadata?.avatar_url && (

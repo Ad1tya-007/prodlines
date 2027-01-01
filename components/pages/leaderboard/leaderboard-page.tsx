@@ -79,7 +79,7 @@ export function LeaderboardPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold">
+            <h1 className="text-2xl font-medium tracking-tight">
               {owner}/{repo}
             </h1>
             {repoInfo && (
@@ -147,7 +147,7 @@ export function LeaderboardPage({
         </div>
         <Button
           variant="outline"
-          className="hover-button bg-transparent"
+          className="bg-transparent"
           onClick={handleCopyLink}>
           {copied ? (
             <>

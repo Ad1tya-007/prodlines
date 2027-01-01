@@ -30,7 +30,7 @@ export function CodeownersDriftPanel({ stats }: { stats: GitHubStats }) {
         <p className="text-sm">Declared owners match the top blame owner.</p>
       ) : (
         drift.mismatches.map((item) => (
-          <Card key={item.path} className="bg-card/50 border-border/50">
+          <Card key={item.path}>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-mono">{item.path}</CardTitle>
             </CardHeader>

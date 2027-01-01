@@ -49,7 +49,7 @@ export function DirectoryMap({ stats }: { stats: GitHubStats }) {
 
   if (!tree) {
     return (
-      <Card className="bg-card/50 border-border/50">
+      <Card>
         <CardHeader>
           <CardTitle>Directory ownership</CardTitle>
         </CardHeader>
@@ -63,7 +63,7 @@ export function DirectoryMap({ stats }: { stats: GitHubStats }) {
   }
 
   return (
-    <Card className="bg-card/50 border-border/50">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle>Directory ownership</CardTitle>

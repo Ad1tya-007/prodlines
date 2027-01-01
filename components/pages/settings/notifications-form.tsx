@@ -110,7 +110,7 @@ export function NotificationsForm() {
 
   if (isLoading) {
     return (
-      <Card className="hover-card bg-card/50 border-border/50">
+      <Card className="hover-card">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
@@ -133,7 +133,7 @@ export function NotificationsForm() {
 
   if (isError) {
     return (
-      <Card className="hover-card bg-card/50 border-border/50">
+      <Card className="hover-card">
         <CardHeader>
           <CardTitle>Notifications</CardTitle>
           <CardDescription>Choose how you want to be notified</CardDescription>
@@ -151,7 +151,7 @@ export function NotificationsForm() {
 
   return (
     <>
-      <Card className="hover-card bg-card/50 border-border/50">
+      <Card className="hover-card">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
@@ -318,7 +318,6 @@ export function NotificationsForm() {
               <div className="pt-2 flex justify-end">
                 <Button
                   type="submit"
-                  className="hover-button"
                   disabled={updateMutation.isPending}>
                   {updateMutation.isPending ? 'Saving…' : 'Save preferences'}
                 </Button>

@@ -84,45 +84,45 @@ export function ContributorDetailModal({
 
           <div className="grid grid-cols-3 gap-4">
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">{contributor.percentShare}%</p>
+              <p className="text-2xl font-medium tracking-tight">{contributor.percentShare}%</p>
               <p className="text-xs text-muted-foreground">Ownership</p>
             </div>
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">
+              <p className="text-2xl font-medium tracking-tight">
                 {contributor.productionLOC.toLocaleString()}
               </p>
               <p className="text-xs text-muted-foreground">Production LOC</p>
             </div>
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">{contributor.commits}</p>
+              <p className="text-2xl font-medium tracking-tight">{contributor.commits}</p>
               <p className="text-xs text-muted-foreground">Commits</p>
             </div>
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">{contributor.prsClosed}</p>
+              <p className="text-2xl font-medium tracking-tight">{contributor.prsClosed}</p>
               <p className="text-xs text-muted-foreground">PRs closed</p>
             </div>
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">{contributor.prsMerged}</p>
+              <p className="text-2xl font-medium tracking-tight">{contributor.prsMerged}</p>
               <p className="text-xs text-muted-foreground">PRs merged</p>
             </div>
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">
+              <p className="text-2xl font-medium tracking-tight">
                 {formatDate(contributor.lastActivityAt)}
               </p>
               <p className="text-xs text-muted-foreground">Last active</p>
             </div>
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">
+              <p className="text-2xl font-medium tracking-tight">
                 {formatDate(contributor.firstActivityAt)}
               </p>
               <p className="text-xs text-muted-foreground">First active</p>
             </div>
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">{contributor.recentCommits}</p>
+              <p className="text-2xl font-medium tracking-tight">{contributor.recentCommits}</p>
               <p className="text-xs text-muted-foreground">Commits, 30 days</p>
             </div>
             <div className="text-center p-3 rounded-xl bg-secondary/50">
-              <p className="text-2xl font-bold">
+              <p className="text-2xl font-medium tracking-tight">
                 {contributor.survivingRatio != null
                   ? `${contributor.survivingRatio}%`
                   : '—'}
@@ -209,7 +209,7 @@ export function ContributorDetailModal({
                   href={pr.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 text-sm transition-all duration-200 hover:rounded-none group">
+                  className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 text-sm transition-all duration-200 group">
                   <div className="flex-1 min-w-0 mr-3">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-medium text-xs text-muted-foreground">

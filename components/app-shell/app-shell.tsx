@@ -19,10 +19,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <TopBar sidebarCollapsed={sidebarCollapsed} />
       <main
         className={cn(
-          'pt-16 transition-all duration-200',
-          sidebarCollapsed ? 'md:pl-16' : 'md:pl-56',
+          'pt-14 transition-all duration-200',
+          sidebarCollapsed ? 'md:pl-16' : 'md:pl-60',
         )}>
-        <div className="p-4 md:p-6 lg:p-8 animate-fade-in">{children}</div>
+        <div className="mx-auto max-w-6xl p-4 md:p-8 animate-fade-in">{children}</div>
       </main>
     </div>
   );
